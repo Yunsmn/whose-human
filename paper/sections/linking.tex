@@ -1,8 +1,5 @@
 % Track 3: user linking (joint). 3c method (C) below; 3b environment signature (A) and 3d hard cases (B)
 % to be added by their owners; results to be filled from the campaign (linking/hypotheses.md).
-% DRAFT (B): B's setting 4 over Cloudflare WARP. Every \tbd{...} waits for the 2026-11-27 VM log and the
-% 3d rerun; remove the macro once they are filled.
-\providecommand{\tbd}[1]{\textbf{[#1]}}
 
 \section{Whose Human? Linking Users}
 \label{sec:linking}
@@ -52,7 +49,7 @@ and with none of the other user's (0 of 169), because the system curl carries th
 network trace alone the pair model reached an AUC of 0.84. Two users on different operating systems are
 the easy case; the campaign results below measure the harder ones.
 
-\paragraph{Campaign results (settings 1, 3 and 4).} Three users ran \tbd{80+N} sessions on the shared server
+\paragraph{Campaign results (settings 1, 3 and 4).} Three users ran 94 sessions on the shared server
 (Table~\ref{tab:t3-coverage}); the seven runs that did not submit are six Codex runs whose fetching
 tools failed or never reached the server and one WebFetch run that reported the page as unreachable. On the
 campus network the campaign left the university through two public addresses: one user's first settings
@@ -60,12 +57,13 @@ used one, and every other campus session, including the second network of that u
 of the two other users, the other. Most pairs of different users therefore share an address, the realistic
 hard case of colleagues behind one campus NAT. Two users changed address for real: one moved between the
 two campus addresses, and a second left the shared address for a commercial VPN, Cloudflare WARP, whose
-sessions came from \tbd{one / K} Cloudflare exit \tbd{address / addresses} that no other session used. No
-client used IPv6. Within each user and setting, every agent and the user's browser came from one address.
+sessions came from five exit addresses in five different /24 prefixes, one per run, that no other session
+used. No client used IPv6. Within each run, the agent and any browser visit came from one address, and on
+the campus network so did every run of a user's setting.
 
 \paragraph{Linking.} The same-address rule links poorly here (test B-cubed F1 0.64, pair AUC 0.59;
 Table~\ref{tab:t3-experiment}), and so does a linear model on the TLS and HTTP signature alone (B-cubed
-F1 0.56--0.58, AUC 0.66--0.69; Table~\ref{tab:t3-linking}): WebFetch looks the same for everyone, and
+F1 0.54--0.55, AUC 0.63--0.66; Table~\ref{tab:t3-linking}): WebFetch looks the same for everyone, and
 different tools of one user share nothing at that layer. The selected model, gradient boosting on the
 signature matches, their rarity and the survey signals, and \emph{without the address}, reaches a test
 B-cubed F1 of 0.82 and a pair AUC of 0.93 (Table~\ref{tab:t3-experiment}). The gain comes from two
@@ -77,34 +75,39 @@ because each of us updated Claude Code at a different time. In an ablation each 
 B-cubed F1 by about 0.08 on its own; the TLS details JA4 discards add little.
 
 \paragraph{Changing network, sharing an address.} For the two users who changed network, the address rule
-recovers none of the \tbd{360+M} same-person pairs that span the change, and the signature model recovers
-\tbd{86}\% (Table~\ref{tab:t3-ip_change}): \tbd{86}\% of the \tbd{360} pairs across the two campus addresses
-and \tbd{X}\% of the \tbd{M} pairs across the VPN. The two changes test different things. A move between
-campus addresses changes only the address. WARP tunnels the machine's packets at the IP layer, so the TLS
-and HTTP signature reaches the server unchanged, but Cloudflare's NAT chooses the source port, so the
-port-based operating-system signal measures Cloudflare rather than the user: across the VPN, the
-same-user sessions matched on it in \tbd{Y}\% of pairs, against \tbd{94}\% on the campus network.
-\tbd{If Y is low: the gain across the VPN therefore comes from the signature and the tool versions alone.} Behind the shared address, the address rule links every pair of different
-users, while the signature model falsely links 45\% of them, mostly pairs where one side is WebFetch.
+recovers none of the 721 same-person pairs that span a change, and the signature model 67\%
+(Table~\ref{tab:t3-ip_change}), but the two changes differ: it recovers 89\% of the 360 pairs across the two
+campus addresses and 45\% of the 361 pairs across or within the VPN. The VPN itself costs little. WARP
+tunnels the machine's packets at the IP layer, so the TLS and HTTP signature reaches the server unchanged:
+curl and WebFetch sessions still matched their own kind on every field across the VPN, and the same
+model links only 54\% of that user's pairs that share a campus address. That user's tools are what is hard
+to link: on Windows, curl uses Schannel, Python its own OpenSSL and the browser BoringSSL, and only some of
+them offer a post-quantum key exchange (46\% of that user's pairs of different tools agree on it), while on
+the Linux machine every tool offered one (100\%), which ties that user's tools together although they rarely
+share a JA4. What the VPN does
+change is the source port: Cloudflare's NAT chooses it, and across the VPN every port the Windows machine
+showed was even and 77\% fell below the Windows range, so the port-based operating-system signal no longer
+describes the machine. Behind the shared address, the address rule links every pair of different
+users, while the signature model falsely links 46\% of them, mostly pairs where one side is WebFetch.
 Both strong signals are coarse in a large population: many people share an operating system and a tool
 version, and ports survive only where no carrier-grade NAT rewrites them. They add evidence to the
 signature rather than identify a person on their own, and three users on two operating systems is a
 favourable case for them; setting 5 and more users will tell how far they carry.
 
-\paragraph{Who collides (3d).} Of the \tbd{2,019} pairs of sessions of different users, \tbd{54 (2.7\%)} have
-exactly the same environment signature on every field, and all \tbd{54} are pairs of WebFetch sessions: no
-other pair of tools ever collided, not curl against curl (\tbd{91} pairs) and not browser against browser
-(\tbd{220}). Accordingly, \tbd{81}\% of sessions carry a signature that no other user shows: every browser,
-curl, Python and PowerShell session, and none of the \tbd{15} WebFetch sessions. The VPN changes none of
-this, since it leaves the signature as it was. Behind the shared address the signature model's false links
-follow the same line: \tbd{94}\% of pairs of two WebFetch sessions and \tbd{78}\% of pairs of WebFetch and a
-browser, against \tbd{15}\% of browser pairs and \tbd{41}\% of curl pairs. The browser is identifying for a different reason
-than curl. Two of us ran the same Brave release on Windows~11, and every HTTP field matched between our
-visits, but no JA4 did: each user's Brave showed two to six JA4 values, all with the same cipher suites,
-16 or 17 extensions, and an extension part that varied between connections. No value was shared
-between the two Brave users, but each of them shared one value with the third user's browser. The
-browser's TLS fingerprint thus does not stay fixed for one person, and a single value is weak evidence
-for or against two visits being the same person.
+\paragraph{Who collides (3d).} Of the 2,845 pairs of sessions of different users, 90 (3.2\%) have exactly
+the same environment signature on every field, and all 90 are pairs of WebFetch sessions: no other pair of
+tools ever collided, not curl against curl (133 pairs) and not browser against browser (300). Accordingly,
+80\% of sessions carry a signature that no other user shows: every browser, curl, Python and PowerShell
+session, and none of the 19 WebFetch sessions. The VPN changes none of this, since it leaves the signature
+as it was. Behind the shared address the signature model's false links follow the same line: all 18 pairs
+of two WebFetch sessions and 98\% of pairs of WebFetch and a browser, against 12\% of browser pairs and
+41\% of curl pairs. The browser is identifying for a different reason than curl. Two of us ran the same
+Brave release on Windows~11, and every HTTP field matched between our visits, but no JA4 did: each of the
+two Brave users showed six JA4 values over ten visits, all with the same cipher suites, 16 or 17
+extensions, and an extension part that varied between connections. No value was shared between the two
+Brave users, but they shared two and three values with the third user's browser. The browser's TLS
+fingerprint thus does not stay fixed for one person, and a single value is weak evidence for or against
+two visits being the same person.
 
 \paragraph{The per-visit sentence.} The sentence that changes on every visit separates an LLM in the
 loop from a person: the submitted summary named the served sentence's keyword in 81\% of 31 Claude Code
