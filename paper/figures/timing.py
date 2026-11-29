@@ -64,6 +64,11 @@ def main() -> None:
     ]
     runs = runs.dropna(subset=["group", "gap"])
 
+    agents = runs.loc[~runs.group.str.startswith(("Plain", "Scripts"))]
+    plain = runs.loc[runs.group.eq(GROUPS[0][0])]
+    print(f"agent runs: {len(agents)}, slowest gap min {agents.gap.min():.2f} s")
+    print(f"plain script runs: {len(plain)}, slowest gap max {plain.gap.max():.3f} s")
+    print(runs.groupby("group").gap.agg(["size", "min", "max"]).to_string())
     fig, ax = plt.subplots(figsize=(3.4, 2.7))
     for label, colour, style in GROUPS:
         gaps = np.sort(runs.loc[runs.group == label, "gap"].to_numpy())

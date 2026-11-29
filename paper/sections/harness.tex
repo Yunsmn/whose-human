@@ -5,22 +5,25 @@ An Extra Trees classifier on TLS, HTTP, HTTP/2 and timing features, cross-valida
 the 12 script stacks by their headers (macro F1 1.00) but not by TLS alone (0.48): the TLS layer names
 the runtime, not the tool. Claude Code's WebFetch is its own client, with a \texttt{Claude-User}
 User-Agent and a JA4 that matches no baseline, identical on Linux and Windows. When the agent shells
-out, the request is the system's curl byte for byte: on Windows, agent and script curl score a macro F1
+out, the page fetch is the system's curl byte for byte; only the submit can differ, through the command
+the model writes (a multipart body, an added cookie). On Windows, agent and script curl score a macro F1
 of 0.50, chance. On Windows, Codex fetched with PowerShell, curl or the first Python on the path, so its
-fingerprint describes the user's environment, not the agent.
+fingerprint is that of whatever runtime the machine has installed.
 
 \begin{figure}[t]
   \centering
   \includegraphics[width=\columnwidth]{figures/timing.pdf}
-  \caption{Slowest gap between consecutive requests of each run (cumulative share, log scale). Scripts
-  on three machines stay below 0.4\,s; every agent run is above 2\,s.}
+  \caption{Slowest gap between consecutive requests of each run on three machines (cumulative share, log
+  scale). Plain scripts stay below 0.4\,s; every agent run is above 2\,s.}
   \label{fig:timing}
 \end{figure}
 
 What gives the agent away is the model in the loop (Figure~\ref{fig:timing}). A script moves from the
-page to the submit in milliseconds; Claude Code with curl waits 3.1 to 3.6\,s, with WebFetch 7.9 to
-12.9\,s, and Codex 5.2\,s. A 1\,s threshold on the slowest gap flags all 27 agent runs and none of the
-2,102 script runs, and a timing model trained on one machine transfers to another where TLS features do
-not. It separates an LLM in the loop from an automated script, not from a script built to pause (all
-48 such runs were flagged). The model also chooses the tool: with both available, Opus used curl in 23
-of 25 runs and Haiku in 1 of 18, so the sequence of client fingerprints hints at the model tier.
+page to the submit in milliseconds, at most 0.4\,s; the slowest gap of an agent run is 2.0 to 5.7\,s for
+Claude Code with curl, 7.9 to 20.5\,s with WebFetch, and 5.2 to 13.7\,s for Codex. A 1\,s threshold
+flags all 81 agent runs (74 Claude Code across three models, 7 Codex) and none of the 2,102 script runs,
+and a timing model trained on one machine transfers to another where TLS features do not. It separates
+an LLM in the loop from an automated script, not from a script built to pause: all 48 runs of scripts
+pausing 2 to 6\,s, run on Linux, were flagged. The model also chooses the tool: with both available,
+Opus used curl in 23 of 25 runs and Haiku in 1 of 18, pooled over Claude Code versions; Haiku's choice
+changed between two patch versions, so this hints at the tier but is no stable signature.

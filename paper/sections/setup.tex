@@ -7,9 +7,11 @@ timestamps, the client address and port, and any submitted text. Each visit uses
 identifier, which joins the log to a manifest holding the ground truth: agent, model and persona.
 
 We study Claude Code (WebFetch only, or WebFetch and a shell) and Codex CLI on one Linux and two
-Windows~11 machines. As baselines we run 12 plain HTTP stacks used by agent runtimes (Node axios, got,
-\texttt{https}, \texttt{fetch}; Python requests, httpx, aiohttp, urllib; curl; Go net/http and Colly)
-making the same requests as the task: 2,102 script runs. For linking, three users ran their agents and
-their own browsers against two public sites on a shared VM: each agent three times per site on campus,
-the browser on both sites, and the agents again from a second network (another campus address for one
-user, a commercial VPN for another).
+Windows~11 machines. As baselines we run 12 plain HTTP stacks used by agent runtimes (Node: axios in two
+versions, got, \texttt{https}, \texttt{fetch}; Python: requests, httpx, aiohttp, urllib; curl; Go:
+net/http and Colly) making the same requests as the task, 30 times per site: 722 runs on Linux and 720 and
+660 on the Windows machines (one without curl), 2,102 in all. For linking, three users ran their agents
+and their own browsers against two public sites on a shared VM: each agent three times per site on
+campus, the browser on both sites, and the agents again from a second network. For one user this was
+another campus network with a different public address, for another a commercial VPN; the third user's
+second network kept the same public address.

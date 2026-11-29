@@ -4,26 +4,28 @@
 We reuse the classifier backbone of Sun et al.~\cite{sun2025idiosyncrasies}, quantized to 4 bits, and
 train new heads on 1,200 two-sentence summaries of unrelated practice pages from six models (Claude
 Opus, Sonnet and Haiku; three GPT models through Codex), one head over the models and one over the
-providers. Table~\ref{tab:model} scores them on reference summaries of our two pages, on summaries
-agents submitted in their own runs, and on the linking campaign.
+providers. Table~\ref{tab:model} scores them on reference summaries of our two pages, written by direct
+calls through the same CLIs; on the summaries agents submitted in the earlier runs, before the
+model-tier runs; and on the linking campaign.
 
 \begin{table}[t]
   \centering\small
-  \caption{Model identification from two submitted sentences (chance: 50\% provider, 16.7\% model).}
+  \caption{Model identification from two sentences (chance: 50\% provider, 16.7\% model).}
   \label{tab:model}
   \begin{tabular}{lrrr}
     \toprule
     Texts & $n$ & Provider & Exact model \\
     \midrule
     Reference summaries & 120 & 89.2\% & 35.8\% \\
-    Agent sessions & 53 & 79.2\% & 13.2\% \\
-    Linking campaign & 64 & 73.4\% & 4.7\% \\
+    Agent sessions, earlier runs & 53 & 79.2\% & 13.2\% \\
+    Linking campaign & 64 & 73.4\% & 5.6\%$^{*}$ \\
     \bottomrule
+    \multicolumn{4}{l}{\footnotesize $^{*}$3 of 54: 10 texts come from a model outside the head's six.}
   \end{tabular}
 \end{table}
 
 Two sentences name the provider, but tiers within a provider are confused (Opus and Sonnet are mostly
 called Haiku), and text written inside an agent session, after tool calls, is harder than a direct call.
-A closed label set also fails when a user keeps a default model it was not trained on. As a linking
-feature the prediction adds nothing (pair AUC 0.631 to 0.636): our users ran the same agents on the same
-models, so the text names the agent's model, not the person.
+A closed label set also fails when a user keeps a default model it was not trained on, as one of our users
+did. As a linking feature the prediction adds nothing (pair AUC 0.631 to 0.636): two of our users ran the
+same agents on the same models, so the text names the agent's model, not the person.

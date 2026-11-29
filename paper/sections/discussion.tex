@@ -6,7 +6,7 @@ When it shells out, the request describes the user's machine, which links its se
 to the user's own browser; only built-in tools such as WebFetch have a fingerprint of their own, the same
 for everyone. Classic linking signals did not help: TCP timestamps are randomized per connection on Linux
 and absent on Windows~\cite{kohno2005clock}, no agent resumed a TLS session, Claude Code never returned a cookie,
-and no agent fetched \texttt{robots.txt} or \texttt{llms.txt}. In 5 of 27 runs, however, Claude Code showed
+and no agent fetched \texttt{robots.txt} or \texttt{llms.txt}. In 5 of 26 earlier runs, however, Claude Code showed
 its user the visited URL with its identifier, a channel to the user's browser like UID
 smuggling~\cite{randall2022uid}.
 

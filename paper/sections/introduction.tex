@@ -9,12 +9,13 @@ model decides what to do next. We ask what a network of cooperating sites learns
 text the agent submits, and (3) can it link visits to one person across agents, sites, the person's
 own browser and a change of network?
 
-Prior work fingerprints browser agents from rich traces~\cite{kang2026whose,wang2026fpagent}, records
-the HTTP signatures of coding agents without the TLS layer or the user~\cite{borysenko2026agents},
-identifies language models from their text~\cite{pasquini2025llmmap,sun2025idiosyncrasies}, and links
-a person's devices mainly through the shared IP address~\cite{zimmeck2017crossdevice}. Coding agents
-run no JavaScript, send a few requests and often delegate networking to generic tools, so none of these
-directly answers who is behind them.
+Prior work fingerprints web agents across network and browser layers to recognize the agent or its
+framework~\cite{kang2026whose,fayolle2026browser,wang2026fpagent}, records the HTTP signatures of coding
+agents without the TLS layer~\cite{borysenko2026agents}, identifies the model and harness behind an agent
+from its text or by probing it~\cite{pasquini2025llmmap,sun2025idiosyncrasies,shibboleth2026}, and links
+a person's devices mainly through the shared IP address~\cite{zimmeck2017crossdevice}. These works ask
+\emph{which agent} visits; we ask, passively and from the few requests a coding agent makes,
+\emph{whose} agent it is, and link its visits to the person across agents, sites and networks.
 
 \paragraph{Threat model and ethics.} The adversary runs two or more first-party sites that share their
 logs. It sees only what reaches its servers (TLS handshake, HTTP headers and timing, client address

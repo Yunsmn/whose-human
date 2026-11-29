@@ -12,9 +12,10 @@ clustered by average linkage and scored with B-cubed F1. We never use the time b
 shared run identifier: alone they score 1.00, because each user ran in their own time blocks, which
 measures our schedule, not the person.
 
-\paragraph{The address.} The campaign has 94 sessions of three users (4,371 pairs). On campus all of
-them left through two public addresses, so most pairs of different users share one: the realistic case
-of colleagues behind one NAT. The same-address rule therefore links poorly (Table~\ref{tab:link}).
+\paragraph{The address.} The campaign has 94 sessions of three users (4,371 pairs). On campus they left
+through only two public addresses, so over a third of the pairs of different users (1,035 of 2,845)
+share one: the realistic case of colleagues behind one NAT. The same-address rule therefore links poorly
+(Table~\ref{tab:link}).
 
 \begin{table}[t]
   \centering\small
@@ -41,17 +42,20 @@ while 80\% of sessions, every curl, Python and browser session, carried a signat
 showed. Different tools of one user, however, share little at that layer.
 
 \paragraph{The operating system and the versions.} Two signals bridge the tools. The source port reveals
-the operating system for every tool, the browser included: on campus the same user's sessions matched
-on its parity in 94\% of pairs across tools, against 54\% for different users. The tool versions in the
-User-Agent never collided between users, because each of us updated at a different time. With them, the
-selected model (gradient boosting, no address) reaches a test B-cubed F1 of $0.78 \pm 0.03$ and a pair
-AUC of 0.87; adding the address does not help.
+the operating system for every tool, the browser included: in the 80 campus sessions the same user's
+sessions matched on its parity in 94\% of pairs across tools, against 54\% for different users. The full
+User-Agent never matched between users: tool versions differed, even between two Brave browsers one
+release apart, because each of us updated at a different time. With them, the selected model (gradient
+boosting, no address) reaches a test B-cubed F1 of $0.78 \pm 0.03$ and a pair AUC of 0.87; adding the
+address does not help. Behind a shared address it falsely links 27\% of pairs of different users, where
+the address rule links all of them.
 
-\paragraph{Changing the network.} The address rule recovers none of the same-person pairs across a
-change of address. The model recovers 89\% of the 360 pairs across one user's change between two campus
-networks, but 45\% of the 361 pairs across the other user's VPN: the VPN passes the TLS and HTTP
-signature through unchanged but rewrites source ports, so the operating-system signal no longer
-describes the machine.
+\paragraph{Changing the network.} The address rule links no same-person pair across a change of address.
+On held-out pairs, the selected model links 89\% of the 360 pairs across one user's change between two
+campus networks, as many as that user's pairs on one address (89\%). Across the other user's VPN it links
+45\% of 361 pairs, against 76\% of that user's pairs on one address: the VPN passes the TLS and HTTP
+signature through unchanged but rewrites source ports, so the operating-system signal no longer describes
+the machine.
 
 \paragraph{An LLM in the loop.} Each page view on the VM carried an ordinary sentence drawn from a pool
 of 20. The submitted summary named that view's sentence in 79\% of 39 Claude Code runs and 96\% of 25

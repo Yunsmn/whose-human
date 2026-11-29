@@ -1,0 +1,64 @@
+
+Coverage: user-linking runs per participant, setting and agent
+member setting label_agent  fetched only  missing  submitted
+     a       1   codex-cli             0        0          6
+     a       3     browser             4        0          2
+     a       4     browser             2        0          2
+     a       4   codex-cli             0        1          4
+     b       1 claude-code             0        0         12
+     b       1   codex-cli             0        3          3
+     b       3     browser             4        0          2
+     b       4     browser             2        0          2
+     b       4 claude-code             0        0          8
+     b       4   codex-cli             0        2          2
+     c       1 claude-code             0        0         12
+     c       1   codex-cli             0        0          6
+     c       3     browser             0        0          6
+     c       4     browser             2        0          2
+     c       4 claude-code             0        1          7
+     c       4   codex-cli             0        0          4
+Agent runs not submitted: a-t3-codex-site1-s4-002, b-t3-codex-site1-s1-001, b-t3-codex-site2-s1-002, b-t3-codex-site1-s1-003, b-t3-codex-site2-s4-001, b-t3-codex-site1-s4-002, c-t3-claude-wf-site1-s4-002
+
+Network (counts only)
+label_user setting network  sessions  distinct_ips  distinct_prefixes  ipv6_share
+persona-a1       1  campus         6             1                  1        0.00
+persona-a1       3  campus         6             1                  1        0.00
+persona-a1       4  campus         8             1                  1        0.00
+persona-b1       1  campus        15             1                  1        0.00
+persona-b1       3  campus         6             1                  1        0.00
+persona-b1       4     vpn        14             5                  4        0.86
+persona-c1       1  campus        18             1                  1        0.00
+persona-c1       3  campus         6             1                  1        0.00
+persona-c1       4  campus        15             1                  1        0.00
+
+Browser visits vs agent runs on the same network (setting 3 vs 1)
+label_user network  browser_sessions  agent_sessions  browser_same_ip_as_an_agent  browser_same_prefix_as_an_agent
+persona-a1  campus                10              10                         1.00                             1.00
+persona-b1  campus                 6              15                         1.00                             1.00
+persona-b1     vpn                 4              10                         0.00                             0.50
+persona-c1  campus                10              29                         1.00                             1.00
+
+Tool sequences of agent sessions
+label_agent   machine           tools  sessions
+claude-code b-windows            curl         6
+claude-code b-windows  custom-mozilla         2
+claude-code b-windows        webfetch        10
+claude-code b-windows   webfetch>curl         2
+claude-code   c-linux            curl         7
+claude-code   c-linux        webfetch         9
+claude-code   c-linux   webfetch>curl         3
+  codex-cli a-windows            curl         7
+  codex-cli a-windows      powershell         3
+  codex-cli b-windows python-requests         1
+  codex-cli b-windows   python-urllib         4
+  codex-cli   c-linux python-requests         2
+  codex-cli   c-linux   python-urllib         8
+
+Per-visit sentence named in the summary (decision A), with chance control
+label_agent  submitted_runs  named_served_sentence  chance_per_unserved_keyword
+    browser              16                   0.19                         0.00
+claude-code              39                   0.79                         0.00
+  codex-cli              25                   0.96                         0.00
+
+Side requests (robots.txt, llms.txt, favicon, Markdown copies)
+(none)

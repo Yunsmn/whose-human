@@ -23,11 +23,11 @@ We ask what a network of cooperating websites can learn from those requests alon
 
 | Question | Result |
 |---|---|
-| Agent vs. script | Agents that shell out to `curl` or Python are **indistinguishable from scripts** at the TLS and HTTP layers (macro F1 0.50, chance). Claude Code's built-in WebFetch has its own fingerprint, identical on every machine. |
-| Model in the loop | The pause before the submit separates **all 27 agent runs from all 2,102 script runs** (threshold 1 s); a timing model transfers across machines where TLS features do not. |
-| Which model | Two submitted sentences name the **provider** in 89% of reference summaries and 73% of summaries written inside real agent sessions; the exact model within a provider is rarely recoverable. |
-| Which user | Without the IP address, environment signatures, the OS visible through source ports, and tool versions link sessions to users with **B-cubed F1 0.78 vs. 0.60** for the IP alone, and recover **89%** of one user's sessions across a change of network. |
-| Limits | A consumer VPN passes the TLS/HTTP signature through unchanged but rewrites source ports, which halves recovery across the change (45%). Claude Code's WebFetch looks the same for everyone. |
+| Agent vs. script | An agent that shells out to `curl` is **indistinguishable from a curl script** at the TLS and HTTP layers (macro F1 0.50, chance). Claude Code's built-in WebFetch has its own fingerprint, identical on every machine. |
+| Model in the loop | The pause before the submit separates **all 81 agent runs from all 2,102 script runs** (threshold 1 s); a timing model transfers across machines where TLS features do not. |
+| Which model | Two sentences name the **provider** in 89% of reference summaries and 73% of summaries submitted in real agent sessions; the exact model within a provider is rarely recoverable. |
+| Which user | Without the IP address, environment signatures, the OS visible through source ports, and tool versions link sessions to users with **B-cubed F1 0.78 vs. 0.60** for the IP alone, and link **89%** of one user's same-person pairs across a change of network, as many as on one address. |
+| Limits | A consumer VPN passes the TLS/HTTP signature through unchanged but rewrites source ports: 45% of pairs linked across it, against 76% for the same user on one address. Claude Code's WebFetch looks the same for everyone. |
 | LLM in the loop | A sentence that changes on every page view was repeated in **79–96%** of agent summaries and **19%** of human ones, never by chance. |
 
 ## How it works
@@ -66,6 +66,7 @@ harness/    agent-vs-script features, classifier and script baselines
 model/      agent text extraction, reference corpus and model classifier
 linking/    sessions, pair features, linking model, experiments and result tables
 runs/       run manifests (labels per run id; no addresses)
+results/    aggregate outputs behind the paper's numbers (counts and rates only)
 paper/      LaTeX source and the compiled paper
 ```
 
@@ -94,6 +95,8 @@ python -m linking.paper_tables data/logs --runs runs        # linking tables: IP
 python -m linking.experiments data/logs --runs runs --seeds 5   # model selection on held-out sessions
 python -m linking.signal_survey data/logs --runs runs       # every candidate linking signal
 python -m linking.hard_cases data/logs --runs runs          # who collides, IP changes, shared addresses
+python -m linking.network_change data/logs --runs runs      # the selected model across network changes
+python paper/figures/timing.py data/logs --runs runs         # Figure 1
 ```
 
 The raw logs are not published: they contain participants' IP addresses. The run manifests in `runs/` hold the

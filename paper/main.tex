@@ -15,13 +15,14 @@
 \begin{abstract}
 Coding agents such as Claude Code and Codex CLI fetch web pages from their user's own machine. We ask what
 cooperating websites learn from these requests alone: which agent made them, which model drives it, and
-which person is behind them. Agents that shell out to curl or Python are indistinguishable from scripts at
-the TLS and HTTP layers, but the pause of a model in the loop separates all 27 agent runs from all 2,102
-script runs. Two submitted sentences name the provider in 89\% of reference summaries and 73\% of summaries
-written in real agent sessions, but rarely the exact model. Without the IP address, environment signatures,
-the operating system visible in source ports, and tool versions link sessions to users with a B-cubed F1 of
-0.78, against 0.60 for the IP alone, and recover 89\% of one user's sessions across a change of network; a
-VPN that rewrites ports halves that.
+which person is behind them. An agent that shells out to curl is indistinguishable from a curl script at
+the TLS and HTTP layers, but the pause of a model in the loop separates all 81 agent runs from all 2,102
+script runs. Two sentences of agent text name the provider in 89\% of reference summaries and 73\% of
+summaries submitted in real agent sessions, but rarely the exact model. Without the IP address,
+environment signatures, the operating system visible in source ports, and tool versions link sessions to
+users with a B-cubed F1 of 0.78, against 0.60 for the IP alone. The same model links 89\% of one user's
+same-person pairs across a change of network, as many as on one address, but only 45\% across a VPN that
+rewrites source ports, against 76\% for that user's pairs on one address.
 \end{abstract}
 
 \maketitle

@@ -1,0 +1,110 @@
+Sessions: 94 (3 users); pairs: 4371
+
+Validation (mean over seeds), best threshold per feature set and model:
+                 features                    model  threshold  b3f1   auc   ari
+all+schedule (diagnostic)             randomforest      0.400 0.991 0.987 0.983
+all+schedule (diagnostic)                   gboost      0.400 0.982 0.993 0.963
+all+schedule (diagnostic)               extratrees      0.400 0.936 0.966 0.865
+all+schedule (diagnostic)                      knn      0.300 0.920 0.958 0.863
+       trace+rarity+extra                   gboost      0.500 0.823 0.870 0.730
+    trace+rarity+ip+extra  extratrees-leaf1-mfNone      0.300 0.808 0.860 0.647
+    trace+rarity+ip+extra                   gboost      0.500 0.799 0.872 0.660
+    trace+rarity+ip+extra  extratrees-leaf3-mfNone      0.600 0.796 0.878 0.658
+    trace+rarity+ip+extra  extratrees-leaf1-mfsqrt      0.400 0.787 0.863 0.654
+       trace+rarity+extra extratrees-leaf10-mfNone      0.600 0.783 0.866 0.661
+    trace+rarity+ip+extra                      knn      0.500 0.776 0.877 0.671
+    trace+rarity+ip+extra  extratrees-leaf10-mf0.5      0.600 0.775 0.879 0.638
+    trace+rarity+ip+extra extratrees-leaf10-mfsqrt      0.400 0.770 0.877 0.587
+    trace+rarity+ip+extra                 ensemble      0.600 0.763 0.885 0.636
+    trace+rarity+ip+extra                      mlp      0.400 0.761 0.827 0.625
+       trace+rarity+extra  extratrees-leaf10-mf0.5      0.500 0.759 0.874 0.575
+    trace+rarity+ip+extra             randomforest      0.500 0.759 0.879 0.587
+    trace+rarity+ip+extra   extratrees-leaf1-mf0.5      0.400 0.757 0.867 0.599
+       trace+rarity+extra                      knn      0.400 0.755 0.866 0.597
+    trace+rarity+ip+extra               extratrees      0.600 0.755 0.885 0.590
+    trace+rarity+ip+extra  extratrees-leaf3-mfsqrt      0.600 0.755 0.885 0.590
+       trace+rarity+extra   extratrees-leaf3-mf0.5      0.600 0.753 0.878 0.619
+    trace+rarity+ip+extra extratrees-leaf10-mfNone      0.500 0.752 0.871 0.524
+all+schedule (diagnostic)                  svm-rbf      0.500 0.745 0.841 0.534
+       trace+rarity+extra extratrees-leaf10-mfsqrt      0.400 0.745 0.871 0.553
+       trace+rarity+extra   extratrees-leaf1-mf0.5      0.300 0.744 0.856 0.551
+       trace+rarity+extra  extratrees-leaf1-mfNone      0.300 0.743 0.849 0.535
+all+schedule (diagnostic)                   logreg      0.500 0.738 0.799 0.473
+       trace+rarity+extra  extratrees-leaf1-mfsqrt      0.300 0.738 0.853 0.525
+       trace+rarity+extra  extratrees-leaf3-mfsqrt      0.500 0.736 0.877 0.538
+       trace+rarity+extra               extratrees      0.500 0.736 0.877 0.538
+       trace+rarity+extra  extratrees-leaf3-mfNone      0.300 0.734 0.868 0.497
+    trace+rarity+ip+extra   extratrees-leaf3-mf0.5      0.600 0.733 0.886 0.535
+       trace+rarity+extra                      mlp      0.300 0.725 0.830 0.518
+    trace+rarity+ip+extra                   logreg      0.400 0.722 0.834 0.495
+    trace+rarity+ip+extra                  svm-rbf      0.500 0.718 0.846 0.533
+       trace+rarity+extra                   logreg      0.500 0.709 0.831 0.519
+all+schedule (diagnostic)                      mlp      0.400 0.707 0.827 0.516
+       trace+rarity+extra                  svm-rbf      0.300 0.697 0.839 0.443
+         trace+rarity+org                      knn      0.400 0.695 0.753 0.412
+       trace+rarity+extra             randomforest      0.500 0.692 0.870 0.480
+       trace+rarity+extra                 ensemble      0.400 0.683 0.876 0.460
+          trace+rarity+ip  extratrees-leaf3-mfsqrt      0.500 0.650 0.780 0.318
+          trace+rarity+ip               extratrees      0.500 0.650 0.780 0.318
+         trace+rarity+org             randomforest      0.500 0.648 0.781 0.340
+      trace+rarity+org+ip             randomforest      0.500 0.636 0.776 0.319
+          trace+rarity+ip extratrees-leaf10-mfNone      0.500 0.634 0.783 0.292
+          trace+rarity+ip   extratrees-leaf3-mf0.5      0.400 0.628 0.784 0.278
+             trace+rarity   extratrees-leaf3-mf0.5      0.500 0.628 0.780 0.299
+                    trace               extratrees      0.500 0.626 0.774 0.291
+         trace+rarity+org               extratrees      0.500 0.625 0.783 0.288
+          trace+rarity+ip                      knn      0.400 0.624 0.752 0.290
+             trace+rarity  extratrees-leaf10-mf0.5      0.500 0.624 0.770 0.274
+             trace+rarity                      knn      0.400 0.618 0.740 0.301
+             trace+rarity  extratrees-leaf3-mfNone      0.500 0.611 0.777 0.258
+             trace+rarity             randomforest      0.500 0.610 0.771 0.260
+             trace+rarity extratrees-leaf10-mfNone      0.600 0.610 0.775 0.332
+                    trace                  svm-rbf      0.400 0.609 0.705 0.235
+                    trace                   gboost      0.500 0.609 0.735 0.263
+                    trace             randomforest      0.500 0.608 0.765 0.256
+      trace+rarity+org+ip                      knn      0.400 0.608 0.751 0.284
+          trace+rarity+ip  extratrees-leaf3-mfNone      0.400 0.606 0.783 0.238
+         trace+rarity+org                      mlp      0.400 0.605 0.719 0.275
+          trace+rarity+ip             randomforest      0.500 0.604 0.779 0.277
+          trace+rarity+ip extratrees-leaf10-mfsqrt      0.400 0.603 0.750 0.238
+                  ip rule                        -      0.500 0.603 0.584 0.118
+             trace+rarity extratrees-leaf10-mfsqrt      0.500 0.602 0.761 0.224
+      trace+rarity+org+ip               extratrees      0.400 0.602 0.778 0.238
+                    trace                      knn      0.400 0.598 0.734 0.256
+             trace+rarity   extratrees-leaf1-mf0.5      0.300 0.598 0.748 0.251
+             trace+rarity                 ensemble      0.500 0.597 0.774 0.286
+          trace+rarity+ip  extratrees-leaf10-mf0.5      0.400 0.596 0.771 0.223
+             trace+rarity  extratrees-leaf3-mfsqrt      0.500 0.595 0.779 0.248
+             trace+rarity               extratrees      0.500 0.595 0.779 0.248
+          trace+rarity+ip                 ensemble      0.300 0.593 0.781 0.216
+             trace+rarity                  svm-rbf      0.400 0.593 0.703 0.209
+             trace+rarity                   gboost      0.500 0.591 0.745 0.213
+      trace+rarity+org+ip                   gboost      0.500 0.590 0.758 0.230
+         trace+rarity+org                   gboost      0.500 0.590 0.758 0.230
+          trace+rarity+ip                   gboost      0.500 0.590 0.758 0.230
+             trace+rarity                      mlp      0.300 0.589 0.691 0.193
+         trace+rarity+org                  svm-rbf      0.400 0.589 0.720 0.215
+             trace+rarity  extratrees-leaf1-mfsqrt      0.300 0.588 0.746 0.231
+          trace+rarity+ip                  svm-rbf      0.400 0.587 0.715 0.220
+          trace+rarity+ip                      mlp      0.300 0.584 0.711 0.188
+             trace+rarity  extratrees-leaf1-mfNone      0.300 0.580 0.749 0.216
+                    trace                      mlp      0.300 0.579 0.690 0.136
+                    trace                   logreg      0.500 0.579 0.638 0.167
+      trace+rarity+org+ip                  svm-rbf      0.400 0.576 0.714 0.205
+         trace+rarity+org                   logreg      0.400 0.574 0.672 0.136
+          trace+rarity+ip                   logreg      0.400 0.574 0.672 0.136
+      trace+rarity+org+ip                   logreg      0.400 0.574 0.672 0.136
+          trace+rarity+ip  extratrees-leaf1-mfsqrt      0.300 0.573 0.758 0.173
+             trace+rarity                   logreg      0.400 0.571 0.640 0.138
+      trace+rarity+org+ip                      mlp      0.300 0.568 0.689 0.119
+          trace+rarity+ip   extratrees-leaf1-mf0.5      0.300 0.565 0.759 0.163
+          trace+rarity+ip  extratrees-leaf1-mfNone      0.300 0.560 0.763 0.150
+        fellegi-sunter+ip                       fs      0.300 0.527 0.648 0.000
+           fellegi-sunter                       fs      0.400 0.527 0.574 0.000
+
+Selected on validation: trace+rarity+extra / gboost / threshold 0.5
+
+Test (each configuration's validation-chosen threshold; mean ± sd over seeds):
+  selected  trace+rarity+extra / gboost: B-cubed F1 0.776 ± 0.029, AUC 0.868 ± 0.007, ARI 0.670 ± 0.050
+  ip rule   ip rule / -: B-cubed F1 0.601 ± 0.004, AUC 0.586 ± 0.002, ARI 0.115 ± 0.009
+  schedule  all+schedule (diagnostic) / randomforest: B-cubed F1 1.000 ± 0.000, AUC 0.988 ± 0.006, ARI 1.000 ± 0.000
