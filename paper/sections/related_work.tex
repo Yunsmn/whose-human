@@ -1,6 +1,5 @@
 % Related work (owner: B). Every claim about prior work is taken from the cited paper's abstract or
 % from our notes in AGENTS.md; sentences on our own data say "our runs" or "our measurements".
-% Entries marked TODO in references.bib still need their full metadata checked.
 
 \section{Related Work}
 \label{sec:related}
@@ -39,7 +38,10 @@ plain HTTP requests and run no JavaScript.
 
 \paragraph{Active detection.} A site can also probe the visitor. The LLM agent honeypot of
 Palisade~\cite{reworr2024honeypot} combines prompt injection with timing to detect LLM-driven
-attackers, and \emph{Say Shibboleth}~\cite{shibboleth2026} uses traps. We instead measure what a site
+attackers. \emph{Say Shibboleth}~\cite{shibboleth2026} goes further: honeypot services make an
+informative interaction the condition for a resource the attacking agent wants, and probe how the harness
+behaves, which identifies the model among 15 candidates (90\% top-1 accuracy) and the harness among four
+(92\%), the two questions our Tracks~1 and~2 answer for agents that visit a site. We instead measure what a site
 learns \emph{passively}, from traffic it receives anyway; our input page asks for a summary only in
 plain visible text, never through hidden instructions.
 
