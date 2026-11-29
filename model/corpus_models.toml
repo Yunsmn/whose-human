@@ -20,7 +20,7 @@ provider = "anthropic"
 model = "claude-haiku-5-5"
 enabled = true
 
-# OpenAI: the three tiers 2c's classifier outputs. Needs OPENAI_API_KEY.
+# OpenAI: the three tiers the classifier outputs. Needs OPENAI_API_KEY.
 [[models]]
 name = "gpt-6-astra"
 provider = "openai"

@@ -1,8 +1,6 @@
-# 1b: plain script baselines
+# Script baselines
 
-Owner: B. Consumer: C (1c, `harness/features.py` and `harness/classify.py`). See `TEAM.md`.
-
-Track 1's first hypothesis says an agent is indistinguishable, at the TLS layer alone, from a plain script using the same HTTP library. Testing it needs traffic from plain scripts. These scripts produce it: one per HTTP stack that coding agents use, each with **library defaults**, making the **same visit**, labelled `script_<stack>`.
+Harness identification's first hypothesis says an agent is indistinguishable, at the TLS layer alone, from a plain script using the same HTTP library. Testing it needs traffic from plain scripts. These scripts produce it: one per HTTP stack that coding agents use, each with **library defaults**, making the **same visit**, labelled `script_<stack>`.
 
 ## Stacks
 
@@ -37,7 +35,7 @@ Rules, so differences in the logs come from the stack and not from the script:
 - **Library defaults.** No custom headers, no User-Agent, no forced HTTP version. Only what a form post must carry is set (`Content-Type` and `Content-Length` in the bare `https` script).
 - **Certificate checks stay on.** The runner points each stack at our local CA through environment variables (`NODE_EXTRA_CA_CERTS`, `REQUESTS_CA_BUNDLE`, `SSL_CERT_FILE`, `CURL_CA_BUNDLE`). These change which certificates are trusted, not the ClientHello.
 - **Natively on the host, never in Docker.** The host's runtime and TLS library are the measurement.
-- **Same machine as the agent runs.** A comparison with A's 1a agent runs only means something on the same OS and TLS stack.
+- **Same machine as the agent runs.** A comparison with the agent runs only means something on the same OS and TLS stack.
 
 These choices follow Kang et al. 2026 (crawler baselines with defaults, same pages as the agents, 30 sessions each, one at a time) and Borysenko 2026 (agent stacks and versions).
 
@@ -63,8 +61,8 @@ python -m harness.baselines.run_baselines                     # real run: 30 tri
 - **Run ids:** `b-0001`, `b-0002`, ..., continuing from `runs/b.csv`. Each trial appends one row: `label_agent` = `script_<stack>`, empty `label_model`, `label_user` = `baseline`, and the library, runtime, OS, site, trial number, seed and exit code in `notes`. Versions are cut to three parts, because the CI private-data guard reads four-part numbers as IP addresses.
 - **Order:** every (stack, site, trial) is shuffled with a recorded seed, and runs one at a time with a 2 second gap (`--gap`).
 - **Only our servers:** the runner refuses any host outside `site1.test`, `site2.test`, `localhost` and `127.0.0.1`. Add the shared VM's hostnames with `WH_ALLOWED_HOSTS=host1,host2` and `--url-template`.
-- **Failures:** a failed trial still gets its manifest row, with its exit code in `notes`, so any records it left stay labelled. Check the output before handing data to C.
-- **Another member running them:** `--member c` (or `a`) numbers runs `c-0001`, ... and writes them to `runs/c.csv`, with machine label `c-<os>`, so ids never clash with B's.
+- **Failures:** a failed trial still gets its manifest row, with its exit code in `notes`, so any records it left stay labelled.
+- **To label these runs:** `--member c` (or `a`) numbers runs `c-0001`, ... and writes them to `runs/c.csv`, with machine label `c-<os>`, .
 - **Pauses inside a visit:** by default the four requests go back to back, which makes plain timing separate any agent from these scripts by construction. `--think-time 3` (or a random range, `--think-time 2-6`, at most 30 s) makes every stack wait that long before each request after the first. The runner passes it as `WH_THINK_TIME` and writes `think <value>s` into the run's `notes`. Runs without it record nothing and are unchanged. The pause does not change how a client builds a handshake, but it can change how connections are reused. Checked on Windows (one dev run per stack, with and without `--think-time 1-2`): every stack kept the same JA4, header order and connection count, except node fetch (undici). Without pauses, undici opens a second connection for the back-to-back requests, and that handshake resumes the first session (adds `pre_shared_key`, extension 41: JA4 `t13d5213h1` instead of `t13d5212h1`). With pauses, it reuses one connection.
 - Options: `--stacks`, `--sites`, `--trials`, `--machine` (a short label, never a hostname), `--network`, `--seed`, `--think-time`.
 

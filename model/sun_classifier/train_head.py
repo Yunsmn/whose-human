@@ -5,16 +5,17 @@
 
 Sun et al.'s head knows five 2024 chatbots. This replaces it with one over the models in
 `--corpus-dir`. The default is two-sentence summaries of practice pages, collected by
-summary_answers.py the way 2b collects them. Each text goes through the frozen backbone once
+summary_answers.py using the API reference collection procedure. Each text goes through the frozen
+backbone once
 (mean-pooled 4,096 numbers, cached), then two logistic regressions are fitted on those
 vectors: a six-way one over the models and a two-way one over the providers. The provider head
 names the provider more often than the sum of the model head's probabilities (it doesn't have
-to tell tiers apart first), so 2c takes the provider from it.
+to tell tiers apart first), so the classifier takes the provider from it.
 Only the heads are trained; the backbone is unchanged.
 
 Pages (or questions) are split, not texts: every model's answers to the last `--test-share` of
 them are held out, so held-out pages were never seen in training. The shipped head is then
-refitted on everything and scored on 2b's corpus of our real site pages (`--test-corpus`), which
+refitted on everything and scored on the API reference corpus of our real site pages (`--test-corpus`), which
 shares no page with the training data.
 
 Writes model/sun_classifier/heads/head-short.npz (committed; labels, providers, weights, bias,
@@ -62,7 +63,7 @@ def split_by_question(rows: list[dict], test_share: float) -> tuple[list[int], l
 
 def cache_key(source: str, row: dict) -> str:
     """One vector per text: corpus, model, page or question, and condition."""
-    if "id" in row:  # 2b rows carry their own unique id
+    if "id" in row:  # API reference rows carry their own unique id
         return f"{source}|{row['id']}"
     return f"{source}|{row['model']}|{row['prompt_idx']}|{row.get('condition', '')}"
 
@@ -155,7 +156,7 @@ def provider_accuracy(
 
 
 def external_test(model, scaler, providers: dict[str, str], corpus_dir: Path, provider_model=None) -> dict:
-    """Score the heads on 2b's real site-page corpus, overall and per condition."""
+    """Score the heads on the API reference site-page corpus, overall and per condition."""
     from model.api_corpus import load_corpus
 
     corpus = load_corpus(corpus_dir)
@@ -192,7 +193,9 @@ def main(argv: list[str] | None = None) -> None:
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
     )
     parser.add_argument("--corpus-dir", type=Path, default=SUMMARY_DIR)
-    parser.add_argument("--test-corpus", type=Path, default=TEST_CORPUS, help="2b corpus to score on")
+    parser.add_argument(
+        "--test-corpus", type=Path, default=TEST_CORPUS, help="API reference corpus to score on"
+    )
     parser.add_argument("--test-share", type=float, default=0.25)
     parser.add_argument("--c", type=float, default=0.01, help="inverse regularization strength")
     parser.add_argument(
@@ -200,7 +203,7 @@ def main(argv: list[str] | None = None) -> None:
         type=float,
         default=0.001,
         help="the same for the provider head (0.001 scored best on the held-out pages, so its held-out "
-        "score is a selection score; 2b is not used to choose it)",
+        "score is a selection score; the API corpus is not used to choose it)",
     )
     args = parser.parse_args(argv)
 

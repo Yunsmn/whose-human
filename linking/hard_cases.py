@@ -1,9 +1,9 @@
-"""Track 3d: the hard cases for linking (TEAM.md, 3d; owner B).
+"""Hard cases for user linking.
 
-Built on 3c's sessions and pairs (`linking.sessions`, `linking.pairs`) and its cross-validated scores
-(`linking.link`). Three questions:
+Built on the linking model's sessions and pairs (`linking.sessions`, `linking.pairs`) and its
+cross-validated scores (`linking.link`). Three questions:
 
-- IP change (Track 3 H2, protocol setting 4): do a user's sessions on a second network still link, without
+- IP change (H2): do a user's sessions on a second network still link, without
   the IP? Same-user pairs whose IPs differ, by the two networks' labels (home, mobile, vpn, campus).
 - Shared IP (setting 5): how often are different users behind one IP linked anyway? Different-user pairs
   with the same IP, by the tools the two sessions used.
@@ -13,7 +13,7 @@ Built on 3c's sessions and pairs (`linking.sessions`, `linking.pairs`) and its c
 
 `python -m linking.hard_cases <logs_dir> [--runs runs] [--threshold 0.5] [--all-runs]`
 
-By default only Track 3 runs (`<letter>-t3-...`); `--all-runs` uses every labelled run.
+By default only controlled user-linking runs (`<letter>-t3-...`); `--all-runs` uses every labelled run.
 """
 
 from __future__ import annotations
@@ -27,9 +27,11 @@ from linking.link import cross_val_scores, rule_same_ip
 from linking.pairs import IP_FEATURES, NETWORK_FEATURES, build_pairs
 from linking.sessions import SIGNATURE_COLUMNS, build_sessions
 
-# The scorers each table reports: the IP rule, and 3c's model on the network trace alone (H2: no address) and
+# The scorers each table reports: the IP rule, and the linking model on the network trace alone
+# (H2: no address) and
 # on the trace plus the address. Clean feature sets only, as in `linking.paper_tables`: the time between
-# sessions and the shared run id measure our campaign schedule and labelling, not the user. 3c's
+# sessions and the shared run id measure our campaign schedule and labelling, not the user. The linking
+# model's
 # cross-validation scores every pair out of sample (at least 3 folds).
 MODEL_SETS = {"trace": NETWORK_FEATURES, "trace_ip": NETWORK_FEATURES + IP_FEATURES}
 TRACK3 = "-t3-"
@@ -44,7 +46,8 @@ def with_session_labels(sessions: pd.DataFrame, pairs: pd.DataFrame) -> pd.DataF
         right = data.b.map(by_key[column]).fillna("unknown").astype(str)
         data[f"{column}_pair"] = [" / ".join(sorted(sides)) for sides in zip(left, right, strict=True)]
     # Identical setup: the same set of values on every signature column, where two empty sets count as equal
-    # (WebFetch sends no HTTP/2 and no UA version). 3c's `same_<column>` needs a shared value, so it calls two
+    # (WebFetch sends no HTTP/2 and no UA version). The linking model's `same_<column>` needs a shared
+    # value, so it calls two
     # empty sets different, which would hide exactly these collisions.
     signature = {
         key: tuple(frozenset(row[c] or ()) for c in SIGNATURE_COLUMNS) for key, row in by_key.iterrows()
@@ -161,13 +164,15 @@ def _print(title: str, table: pd.DataFrame) -> None:
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Track 3d: IP change, shared IP and identical setups")
+    parser = argparse.ArgumentParser(description="Hard cases: IP change, shared IP and identical setups")
     parser.add_argument("logs_dir")
     parser.add_argument("--runs", default="runs")
     parser.add_argument("--include-baselines", action="store_true")
     parser.add_argument("--threshold", type=float, default=0.5)
     parser.add_argument(
-        "--all-runs", action="store_true", help="every labelled run, not only Track 3 (for the local data)"
+        "--all-runs",
+        action="store_true",
+        help="every labelled run, not only controlled user-linking runs (for the local data)",
     )
     args = parser.parse_args(argv)
     logs = load_logs(args.logs_dir, runs_dir=args.runs)

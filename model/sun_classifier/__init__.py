@@ -1,4 +1,4 @@
-"""Off-the-shelf model attribution baseline for 2c: Sun et al.'s chat API classifier in 4-bit.
+"""Off-the-shelf model attribution baseline: Sun et al.'s chat API classifier in 4-bit.
 
 See model/sun_classifier/README.md. Heavy dependencies (torch, transformers, bitsandbytes) are
 imported only inside the functions that need them, so the rest of model/ and CI work without them.

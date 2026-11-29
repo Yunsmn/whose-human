@@ -1,4 +1,4 @@
-"""Extract and audit agent-written text for Member A's Track 2a corpus."""
+"""Extract and audit agent-written text for model identification."""
 
 from __future__ import annotations
 
@@ -75,7 +75,7 @@ def submission_corpus(logs: pd.DataFrame, manifest: pd.DataFrame) -> pd.DataFram
 
 
 def run_outcomes(logs: pd.DataFrame, manifest: pd.DataFrame) -> pd.DataFrame:
-    """Classify 2a submission behavior for every planned run, including absent runs."""
+    """Classify agent-text submission behavior for every planned run, including absent runs."""
     records: list[dict[str, object]] = []
     for planned in manifest[MANIFEST_COLUMNS].to_dict("records"):
         run_id = planned["run_id"]

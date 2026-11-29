@@ -1,4 +1,4 @@
-"""Tests for the Track 1b runner. No network, Node or Go needed."""
+"""Tests for the script baseline runner. No network, Node or Go needed."""
 
 import csv
 import os

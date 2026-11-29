@@ -25,7 +25,7 @@ TLS_FIELDS = (
 THANK_YOU = b"<!doctype html><html><body><p>Thank you for contributing.</p></body></html>"
 HTML = "text/html; charset=utf-8"
 TEXT = "text/plain; charset=utf-8"
-# llms.txt and the Markdown copies of each page (linking/protocol.md, "Site changes on the VM", B);
+# llms.txt and the Markdown copies of each page ;
 # any other file goes out as application/octet-stream.
 CONTENT_TYPES = {
     ".html": HTML,

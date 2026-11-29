@@ -1,4 +1,4 @@
-"""Collect direct API reference text for Track 2b."""
+"""Collect direct API reference text."""
 
 from __future__ import annotations
 

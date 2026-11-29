@@ -1,0 +1,14 @@
+agent runs: 81, slowest gap min 2.02 s
+plain script runs: 2102, slowest gap max 0.399 s
+                            size       min        max
+group                                                
+Claude Code, WebFetch         38  7.916473  20.541258
+Claude Code, curl             36  2.023421   5.667753
+Codex                          7  5.207239  13.653422
+Plain scripts (3 machines)  2102  0.007705   0.399360
+Scripts pausing 2-6 s         48  3.678197   6.004218
+Plain scripts (3 machines): n=2102 min=0.008 median=0.057
+Scripts pausing 2-6 s: n=48 min=3.678 median=5.441
+Claude Code, curl: n=36 min=2.023 median=3.206
+Claude Code, WebFetch: n=38 min=7.916 median=10.353
+Codex: n=7 min=5.207 median=9.067

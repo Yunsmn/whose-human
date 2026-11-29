@@ -1,10 +1,10 @@
-"""Score texts with the 2c classifier and write one probability vector per text.
+"""Score texts with the model classifier and write one probability vector per text.
 
     python -m model.sun_classifier.predict data/corpus/agent/member-a-agent-text.csv
 
 The classifier sees nothing but the text. From the input file only two columns are read:
 
-- the text: `submitted_text` (2a's agent CSV) or `text` (2b's API corpus), or `--text-column`
+- the text: `submitted_text` (agent text CSV) or `text` (API reference corpus), or `--text-column`
 - an optional key, passed through untouched so results can be joined back later: `run_id` if the
   file has one, or `--id-column`. Without a key, rows are numbered.
 
@@ -93,7 +93,7 @@ def _add_providers(frame: pd.DataFrame, providers: dict[str, str]) -> pd.DataFra
     models = _model_columns(frame)
     for provider in sorted(set(providers.values())):
         if f"provider_{provider}" not in frame:
-            mine = [f"p_{model}" for model, owner in providers.items() if owner == provider]
+            mine = [f"p_{model}" for model, provider_name in providers.items() if provider_name == provider]
             frame[f"provider_{provider}"] = frame[mine].sum(axis=1)
     frame["top_model"] = frame[models].idxmax(axis=1).str.removeprefix("p_")
     frame["top_provider"] = frame[_provider_columns(frame)].idxmax(axis=1).str.removeprefix("provider_")

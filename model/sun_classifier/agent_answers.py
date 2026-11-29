@@ -2,13 +2,13 @@
 
     python -m model.sun_classifier.agent_answers claude-haiku-5-5 --n 400
 
-Training data for the new 2c head. Questions are generic UltraChat prompts taken from the non-test
+Training data for the model classifier. Questions are generic UltraChat prompts taken from the non-test
 part of Sun et al.'s data (data/corpus/short/prompts.json), never our site pages, which stay the
 test. Each agent call answers a batch of questions in exactly two sentences each, and returns JSON.
 
 Anthropic models run through Anthropic's coding agent CLI (print mode), OpenAI models through the Codex CLI
 (`codex exec`, read-only sandbox). Both run in an empty temporary folder, so they see no files.
-The text therefore carries each harness's system prompt; that is the agent text 2c is meant to
+The text therefore carries each harness's system prompt; that is the agent text classifier is meant to
 read, but harness and provider are confounded (every Anthropic answer comes from Anthropic's CLI).
 
 Answers are appended to data/corpus/short/<model>.jsonl (gitignored); re-running skips questions

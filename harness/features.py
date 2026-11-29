@@ -1,6 +1,6 @@
-"""Per-request features for Track 1 and the Track 3b environment signature.
+"""Per-request features for harness identification and environment signatures.
 
-``ID_COLUMNS`` and ``FEATURE_GROUPS`` are a public contract: Track 3b can
+``ID_COLUMNS`` and ``FEATURE_GROUPS`` are a public contract: environment-signature analysis can
 select the same stable TLS/HTTP/HTTP2/timing/body columns by group name.
 """
 

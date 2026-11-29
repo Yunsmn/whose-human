@@ -1,47 +1,121 @@
-# Whose Human Are You? Re-identifying Users Behind AI Coding Agents
+# Whose Human Are You?
 
-Tool-using AI agents such as Claude Code and Codex fetch web pages from the user's own machine while they work. This project asks whether a network of cooperating websites can use those visits to recognize the **person** behind the agent, and follow that person across every agent they run and every site those agents visit.
+**Re-identifying the users behind AI coding agents from the web requests their agents make.**
 
-Team project for the Information Security course (advanced tracking, offensive track), UM6P College of Computing. Deliverables: an ACM AsiaCCS style paper and an end of semester presentation.
+Younes Menfalouti, Youssef Aouzah, Malek Awlaqi · College of Computing, Mohammed VI Polytechnic University (UM6P)
 
-## Research questions
+📄 **Paper:** [`paper/whose-human-are-you.pdf`](paper/whose-human-are-you.pdf)
 
-Given requests that cooperating websites collect passively from agent sessions, can they:
+---
 
-1. **Harness**: identify which agent sent the request (Claude Code, Codex, Cline, Aider, ...), and tell it apart from a plain script using the same HTTP library?
-2. **Model**: identify which model drives the agent, from text the agent writes on our page (probability across providers, not a single label)?
-3. **User**: link requests to the same human across different agents, different partner sites, and the user's own browser visits, even when the IP changes?
+Coding agents such as Claude Code and Codex CLI leave the editor to read documentation, inspect a page or submit a
+result, and many of them do it from the user's own machine, often by calling the system's `curl` or Python. The
+visited site then sees more than "an AI agent": it sees the user's network stack, the user's address, and the pause
+while a model decides what to do next.
 
-## Scope
+We ask what a network of cooperating websites can learn from those requests alone:
 
-- **In scope**: agents that run locally and fetch pages from the user's machine (coding and CLI agents; optionally local browser agents).
-- **Out of scope**: chat assistants (claude.ai, chatgpt.com) whose fetches run on provider servers.
+1. **Harness:** which agent made the request, and can it be told apart from a plain script using the same HTTP stack?
+2. **Model:** which model drives the agent, from the short text it submits?
+3. **User:** can visits be linked to the same person across agents, sites, the user's own browser, and a change of network?
 
-## Ethics
+## Key findings
 
-- Tracking happens **only on our own instrumented test sites**. No third party sites are probed or scraped.
-- **No hidden text or prompt injection.** Pages ask for input in plain visible text.
-- Participants are consenting team members or volunteers using fictitious personas.
-- Raw logs (which contain IP addresses) are **never committed** here (this repo is public); they live in the gitignored `data/` folder, a clone of the private data repo [`malekawlaqi/whose-human-runs`](https://github.com/malekawlaqi/whose-human-runs).
+| Question | Result |
+|---|---|
+| Agent vs. script | An agent that shells out to `curl` is **indistinguishable from a curl script** at the TLS and HTTP layers (macro F1 0.50, chance). Claude Code's built-in WebFetch has its own fingerprint, identical on every machine. |
+| Model in the loop | The pause before the submit separates **all 81 agent runs from all 2,102 script runs** (threshold 1 s); a timing model transfers across machines where TLS features do not. |
+| Which model | Two sentences name the **provider** in 89% of reference summaries and 73% of summaries submitted in real agent sessions; the exact model within a provider is rarely recoverable. |
+| Which user | Without the IP address, environment signatures, the OS visible through source ports, and tool versions link sessions to users with **B-cubed F1 0.78 vs. 0.60** for the IP alone, and link **89%** of one user's same-person pairs across a change of network, as many as on one address. |
+| Limits | A consumer VPN passes the TLS/HTTP signature through unchanged but rewrites source ports: 45% of pairs linked across it, against 76% for the same user on one address. Claude Code's WebFetch looks the same for everyone. |
+| LLM in the loop | A sentence that changes on every page view was repeated in **79–96%** of agent summaries and **19%** of human ones, never by chance. |
+
+## How it works
+
+```mermaid
+flowchart LR
+  subgraph User machine
+    A[Coding agent<br/>Claude Code · Codex] -->|WebFetch / curl / Python| N((network))
+    B[User's browser] --> N
+  end
+  N --> S1[Partner site 1]
+  N --> S2[Partner site 2]
+  S1 & S2 --> L[(Logging server<br/>TLS ClientHello · JA3/JA4<br/>HTTP/2 · headers · timing)]
+  L --> H[Harness classifier]
+  L --> M[Model classifier<br/>from submitted text]
+  L --> U[User linking<br/>sessions → pairs → clusters]
+```
+
+- **Logging server** (`infra/server`): an HTTPS server that records the raw TLS ClientHello (JA3, JA4 and the fields
+  JA4 drops), HTTP/1.1 and HTTP/2 settings and header order, request timing, the client address and port, and any
+  submitted text. Every page visibly asks the visitor to summarize it in two sentences and submit them; there is no
+  hidden text, prompt injection or browser JavaScript.
+- **Harness identification** (`harness/`): per-request features and an Extra Trees classifier with grouped
+  cross-validation, against same-machine baselines for 12 plain HTTP stacks (`harness/baselines`).
+- **Model identification** (`model/`): a reference corpus collected through the agents' CLIs and a 4-bit classifier
+  built on the backbone of Sun et al. (ICML 2025), with a new head for the models we study.
+- **User linking** (`linking/`): requests are grouped into sessions, every pair of sessions is scored by a model on
+  signature matches, their rarity and the extra signals, and sessions are clustered into users. Model selection uses
+  train/validation/test splits by session; the time between sessions and run identifiers are never used as features.
 
 ## Repository layout
 
 ```
-infra/      shared logging server, partner sites, certificates and log loader (setup: infra/README.md)
-runs/       run manifests, one CSV per member
-harness/    track 1: harness identification
-model/      track 2: model identification from agent text
-linking/    track 3: user linking across agents and sites
-data/       gitignored; a clone of the private whose-human-runs repo (raw logs, corpora)
-paper/      LaTeX for the final paper
+infra/      logging server, partner sites, certificates, log loader and schema
+harness/    agent-vs-script features, classifier and script baselines
+model/      agent text extraction, reference corpus and model classifier
+linking/    sessions, pair features, linking model, experiments and result tables
+runs/       run manifests (labels per run id; no addresses)
+results/    aggregate outputs behind the paper's numbers (counts and rates only)
+paper/      LaTeX source and the compiled paper
 ```
 
-Each track folder has its own code, tests, and a `hypotheses.md` where every finished experiment is recorded.
+## Reproducing
 
-## Getting started
+Requirements: Docker, Python ≥ 3.12.
 
-1. Read [`AGENTS.md`](AGENTS.md) in full. It holds the project context, literature summary, ethics rules, log schema, and working rules for both humans and coding agents.
-2. Check [`TEAM.md`](TEAM.md) for the division of work: every member owns one piece in Track 1 and one in Track 2, and leads one part of the joint Track 3. Changes to `infra/` or the schema go through a reviewed pull request.
-3. Set up the local server by following [`infra/README.md`](infra/README.md). Everyone runs the same setup, so logs can be pooled.
-4. Work on your own branch and open a pull request into `main`; see [`CONTRIBUTING.md`](CONTRIBUTING.md) for the branch, review and CI rules.
-5. Tag every experiment with a `run_id`, and keep your own development traffic out of experiment data.
+```sh
+python -m venv .venv && .venv/bin/pip install -r requirements-dev.txt
+
+# the logging server and local partner sites (details in infra/README.md)
+docker compose build
+docker compose run --rm certs
+docker compose up -d
+
+# tests, lint and the private-data check
+pytest -q && ruff check . && python .github/scripts/check_no_private_data.py
+```
+
+With server logs in `data/logs/`:
+
+```sh
+python -m harness.classify                                  # agent vs. script
+python -m linking.campaign   data/logs --runs runs          # coverage, networks, per-visit sentence
+python -m linking.paper_tables data/logs --runs runs        # linking tables: IP changes, shared addresses, tool pairs
+python -m linking.experiments data/logs --runs runs --seeds 5   # model selection on held-out sessions
+python -m linking.signal_survey data/logs --runs runs       # every candidate linking signal
+python -m linking.hard_cases data/logs --runs runs          # who collides, IP changes, shared addresses
+python -m linking.network_change data/logs --runs runs      # the selected model across network changes
+python paper/figures/timing.py data/logs --runs runs         # Figure 1
+```
+
+The raw logs are not published: they contain participants' IP addresses. The run manifests in `runs/` hold the
+ground-truth labels for every run id, and all scripts print aggregate counts and rates only.
+
+## Ethics
+
+- Tracking happened only on our own instrumented sites; no third-party site was scraped or probed.
+- Pages ask for input in plain visible text. No hidden instructions or prompt injection were used.
+- All participants are the authors, using fictitious personas on their own machines.
+- Raw logs and addresses are never committed to this repository.
+
+## Citation
+
+```bibtex
+@misc{menfalouti2026whosehuman,
+  title  = {Whose Human Are You? Identifying the Agent, the Model and the User Behind Coding-Agent Web Requests},
+  author = {Menfalouti, Younes and Aouzah, Youssef and Awlaqi, Malek},
+  year   = {2026},
+  note   = {College of Computing, Mohammed VI Polytechnic University}
+}
+```

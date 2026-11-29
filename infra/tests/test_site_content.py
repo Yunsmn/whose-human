@@ -1,4 +1,4 @@
-"""VM-only site content agreed in linking/protocol.md."""
+"""VM-only site content."""
 
 import json
 from pathlib import Path

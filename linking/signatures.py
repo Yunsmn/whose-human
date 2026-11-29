@@ -1,4 +1,4 @@
-"""Measure Track 3b environment-signature stability and collisions."""
+"""Measure environment-signature stability and collisions."""
 
 from __future__ import annotations
 
@@ -53,7 +53,9 @@ def column_summary(sessions: pd.DataFrame) -> pd.DataFrame:
 
 
 def track3_sessions(sessions: pd.DataFrame) -> pd.DataFrame:
-    """Keep only controlled Track 3 campaign runs (public ids start ``a-t3-``, ``b-t3-`` or ``c-t3-``)."""
+    """Keep controlled user-linking campaign runs with public ids starting ``a-t3-``, ``b-t3-`` or
+    ``c-t3-``.
+    """
     if "run_id" not in sessions:
         return sessions.iloc[0:0].copy()
     controlled = sessions.run_id.astype("string").str.match(r"^[abc]-t3-", na=False)

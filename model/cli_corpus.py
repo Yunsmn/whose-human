@@ -1,4 +1,4 @@
-"""Collect Track 2b reference text through locally installed coding-agent CLIs."""
+"""Collect API reference text through locally installed coding-agent CLIs."""
 
 from __future__ import annotations
 

@@ -1,4 +1,4 @@
-"""Per-visit sentences for the VM sites (linking/protocol.md, "Site changes on the VM", A).
+"""Per-visit sentences for the VM sites .
 
 With ``--visit-variants <pool file>`` every HTML page view gets one sentence drawn at random from
 its site's pool, as an ordinary paragraph, and the request record logs the sentence's id as

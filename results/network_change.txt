@@ -1,0 +1,7 @@
+Selected model (gboost, trace+rarity+extra, no address, threshold 0.5); test pairs of 5 splits
+                                           slice  pairs  scored_over_splits  linked
+            persona-b1: across an address change    361                 669    0.45
+                      persona-b1: on one address    234                 416    0.76
+            persona-c1: across an address change    360                 660    0.89
+                      persona-c1: on one address    381                 720    0.89
+different users sharing an address (false links)   1035                1835    0.27
