@@ -46,7 +46,8 @@ model. Two pages are few, and the result needs more pages before it is general.
   \centering
   \caption{2c on our two site pages. Reference: the 120 summaries of the reference corpus. Agent
   sessions: the 53 summaries agents submitted during their own runs (Claude Code 46, Codex 7, all
-  gpt-6-luna). Provider: the two-way head; chance 50\% for the provider and 16.7\% for the model.}
+  gpt-6-luna). Campaign: the 64 summaries our three users' agents submitted on the shared VM in
+  Track~3. Provider: the two-way head; chance 50\% for the provider and 16.7\% for the model.}
   \label{tab:model}
   \begin{tabular}{lrrr}
     \toprule
@@ -58,7 +59,12 @@ model. Two pages are few, and the result needs more pages before it is general.
     Agent sessions & 53 & 79.2\% & 13.2\% \\
     \quad Claude Code & 46 & 82.6\% & -- \\
     \quad Codex CLI & 7 & 4 of 7 & 1 of 7 \\
+    Campaign (Track 3, VM) & 64 & 73.4\% & 4.7\% \\
+    \quad Claude Code (Opus) & 39 & 92.3\% & 0 of 39 \\
+    \quad Codex, gpt-6-luna & 15 & 7 of 15 & 3 of 15 \\
+    \quad Codex, gpt-5.6-sol$^{*}$ & 10 & 4 of 10 & -- \\
     \bottomrule
+    \multicolumn{4}{l}{\footnotesize $^{*}$Not one of the head's six models, so its exact model cannot be named.}
   \end{tabular}
 \end{table}
 
@@ -77,6 +83,18 @@ the default one (93.3\% against 85.0\% for the provider), which fits the same re
 harness's prompt surrounds the request, the more the text shifts. As noted above, we had no direct API
 access, so neither comparison measures the effect of the harness against raw API output, which is what
 H2 asks.
+
+\paragraph{On the campaign.} The linking campaign (Section~\ref{sec:linking}) gives a second, larger set
+of agent texts, from three users on two operating systems, and confirms the direction. Of its 64 agent
+summaries the provider head names the provider of 73.4\%: 92.3\% for Claude Code, but only 11 of 25 for
+Codex, most of whose summaries it calls Anthropic. The exact model is named in 3 of 64: Opus never (29
+of 39 called Haiku), gpt-6-luna in 3 of 15. One user's Codex ran its default gpt-5.6-sol, which is not
+among the head's six models, so a closed label set fails as soon as a user keeps a default we did not
+train on. The head also has no class for a person: 14 of the 16 summaries our users wrote themselves
+were called Anthropic. Used as a linking feature, the agreement of two sessions' predictions adds almost
+nothing (pair AUC 0.631 to 0.636 on the network trace), because two of our users ran the same two
+agents on the same models: the text names the agent's model, which the client fingerprint already
+reveals, and not the person who chose it.
 
 \paragraph{Text and trace together.} The text is not the only signal for the model. The sequence of
 client fingerprints in a visit carries information about the tier (Section~\ref{sec:harness}), the
