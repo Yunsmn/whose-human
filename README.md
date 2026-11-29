@@ -23,7 +23,7 @@ We ask what a network of cooperating websites can learn from those requests alon
 
 | Question | Result |
 |---|---|
-| Agent vs. script | An agent that shells out to `curl` is **indistinguishable from a curl script** at the TLS and HTTP layers (macro F1 0.50, chance). Claude Code's built-in WebFetch has its own fingerprint, identical on every machine. |
+| Agent vs. script | An agent that shells out to `curl` is **indistinguishable from a curl script** at the TLS and HTTP layers (macro F1 0.54, near chance). Claude Code's built-in WebFetch has its own fingerprint, identical on every machine. |
 | Model in the loop | The pause before the submit separates **all 81 agent runs from all 2,102 script runs** (threshold 1 s); a timing model transfers across machines where TLS features do not. |
 | Which model | Two sentences name the **provider** in 89% of reference summaries and 73% of summaries submitted in real agent sessions; the exact model within a provider is rarely recoverable. |
 | Which user | Without the IP address, environment signatures, the OS visible through source ports, and tool versions link sessions to users with **B-cubed F1 0.78 vs. 0.60** for the IP alone, and link **89%** of one user's same-person pairs across a change of network, as many as on one address. |

@@ -7,7 +7,7 @@ the runtime, not the tool. Claude Code's WebFetch is its own client, with a \tex
 User-Agent and a JA4 that matches no baseline, identical on Linux and Windows. When the agent shells
 out, the page fetch is the system's curl byte for byte; only the submit can differ, through the command
 the model writes (a multipart body, an added cookie). On Windows, agent and script curl score a macro F1
-of 0.50, chance. On Windows, Codex fetched with PowerShell, curl or the first Python on the path, so its
+of 0.54, near chance. On Windows, Codex fetched with PowerShell, curl or the first Python on the path, so its
 fingerprint is that of whatever runtime the machine has installed.
 
 \begin{figure}[t]
