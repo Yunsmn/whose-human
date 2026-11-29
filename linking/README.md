@@ -71,7 +71,7 @@ with 3c's model without the IP (`no_ip`) and on the network trace alone (`networ
 
 - **IP change** (H2, setting 4): pairs of one user's sessions whose IPs differ, by the two networks' labels
   (`home / vpn`, `home / mobile`, ...). For each: recall, and how often the /24 or /64 prefix still matched.
-- **Shared IP** (setting 5): pairs of different users behind one IP, by tool pair, with the false-link rate. The IP
+- **Shared IP** (colleagues behind one campus NAT): pairs of different users behind one IP, by tool pair, with the false-link rate. The IP
   rule links all of them by construction.
 - **Identical setups:** pairs of different users whose sessions have the same values on every signature column.
   Two empty columns count as equal here (WebFetch sends no HTTP/2 and no UA version), unlike 3c's `same_<column>`

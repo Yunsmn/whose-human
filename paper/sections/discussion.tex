@@ -67,9 +67,12 @@ environment as well, at the cost of local network access. Shelling out to the sy
 agent among scripts but exposes the user's environment; agents that do so could use a bundled client
 with a fixed, common fingerprint instead.
 
-\paragraph{For users.} Running agents behind a VPN or proxy shared by many users, and in a container
-with a common runtime, removes the IP and most of the environment signature; it does not remove the
-timing pattern of an LLM in the loop or the agent's relay of URLs.
+\paragraph{For users.} A VPN or a proxy shared by many users hides the IP address and, if it rewrites
+source ports, the operating system those ports reveal, but not the environment signature: in our setting 4
+the TLS and HTTP fingerprints passed through a consumer VPN unchanged, and one user's sessions linked about
+as well across it as on one address. Removing the signature needs a common client as well, such as a
+container with a widespread runtime and current versions. Neither removes the timing pattern of an LLM in
+the loop or the agent's relay of URLs.
 
 \paragraph{For sites that want to detect agents.} The same signals that track users can be used to
 label agent traffic honestly. Here the defense and the attack coincide: a site that wants to treat
