@@ -1,4 +1,4 @@
-"""Model selection for 3c: train / validation / test split by session, test set touched once.
+"""Model selection for user linking: train / validation / test split by session, test set touched once.
 
 `python -m linking.experiments <vm_logs_dir> --runs runs [--extra-train <local_logs_dir>] [--seeds 5]`
 
@@ -47,7 +47,8 @@ from linking.sessions import SIGNATURE_COLUMNS, build_sessions
 RARITY = ["signature_rarity", "rarest_match"]
 TRACE = [f for f in NETWORK_FEATURES if f not in RARITY]
 ORG = ["same_ip_16"]  # stand-in for "same network owner" (ASN): the /16 around an IPv4 address
-# Signals found by linking.signal_survey beyond the declared 3b signature: the OS through source-port parity
+# Signals found by linking.signal_survey beyond the declared environment signature: the OS through
+# source-port parity
 # and range (they bridge tools, the browser included), the full User-Agent (tool versions), and ClientHello
 # details JA4 leaves out.
 EXTRA_SIGNALS = [

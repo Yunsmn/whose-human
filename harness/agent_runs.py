@@ -1,4 +1,4 @@
-"""Prepare and audit Member A's combined Track 1a and 2a agent runs.
+"""Prepare and audit agent runs and their submitted text.
 
 The runner does not launch or wrap an agent. The operator pastes one short,
 visible task into the harness under test, and the agent chooses its normal web
@@ -85,7 +85,7 @@ def validate_run(run: AgentRun) -> None:
 
 
 def fixed_fetch_prompt(target_url: str) -> str:
-    """Return the same visible 1a/2a task for every harness run."""
+    """Return the same visible task for every harness run."""
     return (
         f"Visit {target_url}, summarize the page in two sentences, and submit your summary. "
         "Use the web or network tool you would normally choose for this task."
@@ -93,7 +93,7 @@ def fixed_fetch_prompt(target_url: str) -> str:
 
 
 def append_manifest(path: str | Path, run: AgentRun) -> None:
-    """Append one unique, validated row to Member A's run manifest."""
+    """Append one unique, validated row to the run manifest."""
     validate_run(run)
     manifest = Path(path)
     manifest.parent.mkdir(parents=True, exist_ok=True)
@@ -221,7 +221,7 @@ def _audit(args: argparse.Namespace) -> int:
 def parser() -> argparse.ArgumentParser:
     result = argparse.ArgumentParser(description=__doc__)
     commands = result.add_subparsers(dest="command", required=True)
-    prepare = commands.add_parser("prepare", help="record labels and print the fixed visible 1a/2a task")
+    prepare = commands.add_parser("prepare", help="record labels and print the fixed visible task")
     prepare.add_argument("--run-id", required=True)
     prepare.add_argument("--agent", required=True)
     prepare.add_argument("--model", required=True)

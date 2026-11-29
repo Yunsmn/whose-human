@@ -1,10 +1,7 @@
-% Discussion, limitations and defenses (owner: C). Numbers from harness/, model/ and linking/
-% hypotheses.md; the Track 3 parts are to be updated once the campaign results are final.
-
 \section{Discussion}
 \label{sec:discussion}
 
-\paragraph{Agents look like their environment.} The central observation across our tracks is that a
+\paragraph{Agents look like their environment.} The central observation across our experiments is that a
 coding agent's network identity is mostly not its own. When it shells out, the request is the system's
 curl, or whatever Python the agent finds first on the path, byte for byte; the TLS and header layers
 then describe the user's machine, not the agent. Only built-in tools such as Claude Code's WebFetch have
@@ -36,7 +33,7 @@ that browser, which is why linking has to rest on the network and the environmen
 \section{Limitations}
 \label{sec:limitations}
 
-\paragraph{Scale.} Our study covers two agents, three members' machines (one Linux, two Windows) and two
+\paragraph{Scale.} Our study covers two agents, three authors' machines (one Linux, two Windows) and two
 sites, with tens of agent runs per condition. Several results rest on few runs: the model-tier pattern
 on 12 to 19 runs per model, and the GPT side of the model classifier on 7 texts from one model. The
 users are the three authors under fictitious personas, so linking is measured among three people; with
@@ -52,7 +49,7 @@ the effect of the harness's system prompt from that of the agent session. Time b
 property of our campaign schedule as much as of the user, and we report linking without it.
 
 \paragraph{Versions.} Agents update themselves often; we ran four Claude Code versions (2.1.319 to 2.1.332), and
-one member's Codex CLI updated itself on a re-login during the study. Fingerprints of built-in tools, and which tool
+one author's Codex CLI updated itself on a re-login during the study. Fingerprints of built-in tools, and which tool
 a model chooses, can change with any release, so our numbers describe the versions we measured.
 
 \section{Defenses}

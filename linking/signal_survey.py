@@ -3,7 +3,7 @@
 `python -m linking.signal_survey <logs_dir> [--runs runs]`
 
 For each signal (TLS ClientHello details beyond JA4, header values and casing, how the submitted text is
-encoded, connection behaviour, source ports, connection setup time, tool versions, timing), every Track 3
+encoded, connection behaviour, source ports, connection setup time, tool versions, timing), every user-linking
 session gets the set of values it showed, and every pair of sessions is compared. Reported per signal:
 coverage, how often it matches for the same person with the same tool, for the same person across
 different tools (the gap the fingerprints don't close), and for different people (collisions), plus a single

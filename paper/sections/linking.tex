@@ -1,6 +1,3 @@
-% Track 3: user linking (joint). 3c method (C) below; 3b environment signature (A) and 3d hard cases (B)
-% to be added by their owners; results to be filled from the campaign (linking/hypotheses.md).
-
 \section{Whose Human? Linking Users}
 \label{sec:linking}
 
@@ -10,7 +7,7 @@ also covers the change of site), our own browser on both sites in the same sitti
 agents again on a second network, another access network or a VPN (setting 4). Every visit carries its run identifier in
 the path, so the manifest gives the ground-truth user of each request.
 
-\paragraph{Sessions and pairs (3c).} We group requests into sessions: one per run, split into the
+\paragraph{Sessions and pairs.} We group requests into sessions: one per run, split into the
 agent's requests and any browser requests under the same run identifier. A browser request under an
 agent's run identifier can only come from the user opening a link the agent relayed, so such sessions
 share the identifier. Each session keeps its client address and its /24 (IPv4) or /64 (IPv6) prefix,
@@ -98,7 +95,7 @@ version, and ports survive only where no carrier-grade NAT rewrites them. They a
 signature rather than identify a person on their own, and three users on two operating systems is a
 favourable case for them; how far they carry needs a larger population.
 
-\paragraph{Who collides (3d).} Of the 2,845 pairs of sessions of different users, 90 (3.2\%) have exactly
+\paragraph{Who collides.} Of the 2,845 pairs of sessions of different users, 90 (3.2\%) have exactly
 the same environment signature on every field, and all 90 are pairs of WebFetch sessions: no other pair of
 tools ever collided, not curl against curl (133 pairs) and not browser against browser (300). Accordingly,
 80\% of sessions carry a signature that no other user shows: every browser, curl, Python and PowerShell

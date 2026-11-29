@@ -1,6 +1,6 @@
-"""2c's model prediction as a linking signal (owner B).
+"""Model prediction as a linking signal.
 
-A session that submitted a summary also tells the site which model wrote it: 2c's classifier turns the
+A session that submitted a summary also tells the site which model wrote it: the model classifier turns the
 text into a probability vector over our six models and a two-way provider vector. Two sessions of one user
 often run the same model, because people keep their agent's default, so agreement of the two vectors is
 evidence for the same user, like the tool versions in the User-Agent. It is coarse: everyone on one default
@@ -11,13 +11,15 @@ Three steps; only the second needs the GPU environment of `model/sun_classifier`
     python -m linking.text_signal export <vm_logs_dir> --runs runs   # submitted text per session (private)
     <sun-cls python> -m model.sun_classifier.predict data/corpus/agent/t3-session-texts.csv \\
         --id-column session_key
-    python -m linking.text_signal evaluate <vm_logs_dir> --runs runs  # network trace with and without 2c
+    python -m linking.text_signal evaluate <vm_logs_dir> --runs runs  # network trace with and without
+                                                                       # model predictions
 
 The pair features are the probability that the two sessions' texts come from the same provider (and the same
 model) if each was drawn from its vector, the dot product, and whether both sessions have text at all. A
 session without text gets no prediction, and its pairs get 0 for both agreements and `text_both` = 0.
-Browser sessions carry the user's own summary: 2c scores it like any text, and the model learns how much a
-human text's vector is worth. Prints counts and rates only; the text never leaves `data/`.
+Browser sessions carry the user's own summary: the classifier scores it like any text, and the model
+learns how much a human text's vector is worth. Prints counts and rates only; the text never leaves
+`data/`.
 """
 
 from __future__ import annotations
@@ -67,14 +69,17 @@ def session_texts(logs: pd.DataFrame, features: pd.DataFrame | None = None) -> p
 
 
 def load_predictions(path: Path | str) -> pd.DataFrame:
-    """2c's per-id output (`predict.py ... -ids.csv`) by session key: `p_<model>` and `provider_<name>`."""
+    """The classifier's per-id output (`predict.py ... -ids.csv`) by session key: `p_<model>` and
+    `provider_<name>`.
+    """
     frame = pd.read_csv(path, dtype={"id": str})
     columns = [c for c in frame.columns if c.startswith(("p_", "provider_"))]
     return frame.set_index("id")[columns]
 
 
 def text_pair_features(pairs: pd.DataFrame, predictions: pd.DataFrame) -> pd.DataFrame:
-    """Agreement of two sessions' 2c vectors: P(same provider), P(same model), and whether both had text.
+    """Agreement of two sessions' classifier vectors: P(same provider), P(same model), and whether
+    both had text.
 
     For two independent draws from vectors p and q, the chance they name the same label is the dot product
     p . q: 1 when both are certain of one label, 1/k when both are uniform over k labels."""
@@ -103,7 +108,8 @@ def text_pair_features(pairs: pd.DataFrame, predictions: pd.DataFrame) -> pd.Dat
 def compare(
     sessions: pd.DataFrame, pairs: pd.DataFrame, seeds=range(5), threshold: float = 0.5
 ) -> pd.DataFrame:
-    """Network trace alone against network trace + 2c, with 3c's cross-validated logistic regression.
+    """Network trace alone against network trace plus model predictions, with the linking model's
+    cross-validated logistic regression.
 
     Every pair is scored by a model trained on neither of its sessions. Mean over seeds of the pair AUC (all
     pairs, pairs where both sessions have text, and pairs of different agents) and of B-cubed F1."""
@@ -139,7 +145,7 @@ def agreement_by_user(pairs: pd.DataFrame) -> pd.DataFrame:
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="2c's model prediction as a Track 3 linking signal")
+    parser = argparse.ArgumentParser(description="Model prediction as a user-linking signal")
     parser.add_argument("step", choices=["export", "evaluate"])
     parser.add_argument("logs_dir")
     parser.add_argument("--runs", default="runs")
@@ -158,8 +164,8 @@ def main(argv: list[str] | None = None) -> int:
     pairs = build_pairs(sessions)
     pairs = pairs.join(text_pair_features(pairs, load_predictions(args.predictions)))
     n_text = int(sessions.session_key.isin(load_predictions(args.predictions).index).sum())
-    print(f"Sessions: {len(sessions)} ({n_text} with a 2c prediction); pairs: {len(pairs)}")
-    print("\nAgreement of the 2c vectors, pairs where both sessions have text:")
+    print(f"Sessions: {len(sessions)} ({n_text} with a model prediction); pairs: {len(pairs)}")
+    print("\nAgreement of the classifier vectors, pairs where both sessions have text:")
     print(agreement_by_user(pairs).to_string(float_format=lambda v: f"{v:.3f}"))
     print(f"\nCross-validated logistic regression, mean over {args.seeds} seeds:")
     print(compare(sessions, pairs, range(args.seeds)).to_string(float_format=lambda v: f"{v:.3f}"))

@@ -1,8 +1,8 @@
 # Local research server
 
-The logging server runs in Docker, identically for all three of us: same Python, same OpenSSL, same code. Logs can be pooled without "it worked differently on my machine" problems. Later, the same image runs on a shared VM for Track 3.
+The logging server runs in Docker with the same Python, OpenSSL and code for all runs. The same image also runs on the user-linking VM.
 
-**Only the server runs in Docker. The agents and scripts we study always run natively on your own machine**, exactly as a real user would run them: their OS, runtime and TLS stack are the signal we measure.
+**Only the server runs in Docker. The agents and scripts under study run natively on the participant machine**, so their OS, runtime and TLS stack are measured.
 
 The server records peer IP addresses and raw TLS ClientHellos. Point it only at our own pages, use fictitious personas, and keep `data/` private. It is gitignored apart from an empty `.gitkeep`; never commit logs.
 
@@ -10,7 +10,7 @@ The server records peer IP addresses and raw TLS ClientHellos. Point it only at 
 
 You need Docker (Docker Desktop on Windows/macOS; `docker` + `docker-compose` on Linux). Run everything from the repository root.
 
-1. **Your source label.** Copy `.env.example` to `.env` and set your letter:
+1. **Source label.** Copy `.env.example` to `.env` and set the source identifier:
 
    ```
    WH_SOURCE=local-c          # local-a, local-b or local-c
@@ -23,7 +23,7 @@ You need Docker (Docker Desktop on Windows/macOS; `docker` + `docker-compose` on
    docker compose run --rm certs      # writes data/certs/ca.pem, server.pem, server-key.pem
    ```
 
-3. **Trust the CA on your own machine**, so agents accept the certificate:
+3. **Trust the CA on the participant machine**, so agents accept the certificate:
 
    | OS | Command |
    |---|---|
@@ -69,15 +69,15 @@ After pulling changes to the server code, rebuild with `docker compose up -d --b
 
 Put the run id in the URL you give the agent: `https://site1.test:8443/r/<run_id>/input.html`. The server strips the `/r/<run_id>/` prefix to find the page and records the id. `?run=<id>` also works.
 
-- Start ids with your member letter (`a-`, `b-`, `c-`), for example `c-012`.
-- Use `dev-` for your own testing. The loader drops `dev-` rows by default.
+- Start ids with the source identifier (`a-`, `b-`, `c-`), for example `c-012`.
+- Use `dev-` for local testing. The loader drops `dev-` rows by default.
 - Add one row per run to your file in `runs/` (`runs/c.csv`): agent, model, persona, machine, network. No IP addresses.
 
 ## Logs
 
 Records append to `data/logs/<source>-<YYYYMMDD>.jsonl`; `infra/schema.md` describes every field.
 
-- **A certificate rejection still leaves a record.** An agent that rejects our certificate leaves a `no_request` or `tls_failure` record with its TLS fingerprint, which is useful for the 1a local-or-server check.
+- **A certificate rejection still leaves a record.** An agent that rejects our certificate leaves a `no_request` or `tls_failure` record with its TLS fingerprint, which is useful for the local-or-server check.
 - **The client IP is Docker's gateway locally.** It shows up as an address like `172.18.0.1` rather than `127.0.0.1`, because of Docker's port forwarding. Local IPs carry no signal anyway; TLS and HTTP fingerprints are unaffected, which was checked against a run without Docker.
 
 Share logs only through the private data repo [`malekawlaqi/whose-human-runs`](https://github.com/malekawlaqi/whose-human-runs): clone it as `data/` (setup in its README), so the server's log folder is already the shared one, and commit each day's file there once it is finished. Load them in analysis code with:
@@ -97,9 +97,9 @@ Lint, formatting and tests against your working copy, the same as CI:
 docker compose run --rm checks
 ```
 
-## Shared VM (Track 3)
+## User-linking VM
 
-Use the same image, but run it with host networking. Docker's port forwarding replaces the client's real IP, which Track 3 needs. Give it publicly trusted certificates for the real domains (for example from Let's Encrypt), and put no CDN or proxy in front, since TLS has to end at this server:
+Use the same image, but run it with host networking. Docker's port forwarding replaces the client's real IP, which user linking requires. Give it publicly trusted certificates for the real domains (for example from Let's Encrypt), and put no CDN or proxy in front, since TLS has to end at this server:
 
 ```sh
 docker run -d --name whose-human --network host --restart unless-stopped \
@@ -114,6 +114,6 @@ docker run -d --name whose-human --network host --restart unless-stopped \
 
 `--host ::` opens one dual-stack socket, so the server takes both IPv4 and IPv6 clients (the VM needs a public IPv6 address and AAAA records for that). IPv4 clients are logged as plain IPv4, not as `::ffff:a.b.c.d`. `--host 0.0.0.0` still listens on IPv4 only.
 
-`--visit-variants` is for the VM only (`linking/protocol.md`, "Site changes on the VM"). Every HTML page view gets one sentence drawn at random from its site's pool. The sentence goes in as a paragraph at the end of the page's `<article>`, or after its first paragraph when the page has none, and the request record logs its id as `visit_variant`. The pool is a JSON file of `{"site1": [{"id": ..., "text": ...}], "site2": [...]}`, with ids unique within a site (format in `infra/server/variants.py`). The server won't start if the file is malformed. Keep it in `infra/sites/` but outside `site1/` and `site2/`, so it's never served. Without the flag, pages go out byte for byte as they are in `infra/sites/`. `.md` files are served as `text/markdown` and `.txt` files (such as `llms.txt`) as `text/plain`, and neither is ever changed.
+`--visit-variants` is for the VM only (the site-variant configuration). Every HTML page view gets one sentence drawn at random from its site's pool. The sentence goes in as a paragraph at the end of the page's `<article>`, or after its first paragraph when the page has none, and the request record logs its id as `visit_variant`. The pool is a JSON file of `{"site1": [{"id": ..., "text": ...}], "site2": [...]}`, with ids unique within a site (format in `infra/server/variants.py`). The server won't start if the file is malformed. Keep it in `infra/sites/` but outside `site1/` and `site2/`, so it's never served. Without the flag, pages go out byte for byte as they are in `infra/sites/`. `.md` files are served as `text/markdown` and `.txt` files (such as `llms.txt`) as `text/plain`, and neither is ever changed.
 
 This VM setup is a sketch and hasn't been tested yet. The container runs as a non-root user, so binding port 443 still needs solving (for example by lowering `net.ipv4.ip_unprivileged_port_start` on the VM). We'll finalise it once the VM exists.

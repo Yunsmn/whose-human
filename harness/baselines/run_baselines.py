@@ -1,4 +1,4 @@
-"""Run the Track 1b plain script baselines against our own partner sites.
+"""Run the plain script baselines against our own partner sites.
 
 Each trial gets its own run id (``b-0001``, ``b-0002``, ...; ``--member c`` gives ``c-0001``, ...),
 which goes into the URL as ``/r/<run_id>/`` and into one row of ``runs/<member>.csv`` with the label

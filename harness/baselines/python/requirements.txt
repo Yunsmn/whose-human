@@ -1,4 +1,4 @@
-# Track 1b Python baselines. Not installed by CI or the Docker image; install into your own
+# Python script baselines. Not installed by CI or the Docker image; install into your own
 # environment with: pip install -r harness/baselines/python/requirements.txt
 requests==2.34.2
 httpx==0.28.1

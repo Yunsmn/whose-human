@@ -1,4 +1,4 @@
-# Track 3b: environment signatures
+# Environment signatures
 
 `signatures.py` measures the 11-field, IP-free and timing-free environment signature declared in
 `sessions.SIGNATURE_COLUMNS`. It reports per-column coverage and population shares without printing the values,
@@ -10,21 +10,21 @@ mistaken for a machine signature.
 python -m linking.signatures <logs_dir> [--runs runs] [--all-labelled]
 ```
 
-By default the report keeps only controlled Track 3 run ids starting `a-t3-`, `b-t3-` or `c-t3-`;
+By default the report keeps only controlled user-linking run ids starting `a-t3-`, `b-t3-` or `c-t3-`;
 `--all-labelled` restores the wider exploratory corpus. A cross-network pair means that both sessions have a
 privately observed address and those addresses differ. The public network-kind labels remain a secondary split
 because two campus networks can have different egress addresses.
 
 The report prints counts, rates, tool names and public labels only. It never prints an address or a raw signature
-value. `pairs.value_shares` supplies the same label-free population frequencies that 3c uses for rarity weighting;
-3c recomputes those shares from each cross-validation training fold.
+value. `pairs.value_shares` supplies the same label-free population frequencies that the linking model uses for rarity weighting;
+the linking model recomputes those shares from each cross-validation training fold.
 
-## Track 3c: user linking
+## User linking
 
 Three steps, each a small module:
 
 - `sessions.py`: request logs → sessions. A session is one run id, split into the agent's requests and the browser's.
-  On the Track 3 VM every visit goes to `/r/<run_id>/`, so a browser request under an agent's run id is the user
+  On the user-linking VM every visit goes to `/r/<run_id>/`, so a browser request under an agent's run id is the user
   opening a link the agent relayed: it becomes its own session that shares the run id. Each session keeps the IP and
   its /24 or /64 prefix, the set of values it showed for each signature column (an agent that reads with WebFetch
   and submits with curl shows two JA4s), its tool sequence (`webfetch>curl`) and its timing.
@@ -49,25 +49,24 @@ Evaluation details:
 - Clusters use average linkage on 1 − score (`--threshold` is the mean score needed to merge two groups). The
   connected-components result is printed next to it: single linkage merges two users on one false link.
 - `log_dt_start` measures our campaign schedule as much as the user; `network_only` leaves it out.
-- `SIGNATURE_COLUMNS` is a placeholder; 3b (A) owns the environment signature and will replace it.
+- `SIGNATURE_COLUMNS` is a placeholder; the environment signature implementation will replace it.
 
-## Campaign report (`campaign.py`)
+## Campaign coverage (`campaign.py`)
 
-Run first, as soon as a VM log lands in the data repo: `python -m linking.campaign <logs_dir> [--runs runs]`.
-It checks every Track 3 run in the manifests against the log (missing, fetched only, submitted; agent runs that
+`python -m linking.campaign <logs_dir> [--runs runs]` compares every user-linking run in the manifests against the log (missing, fetched only, submitted; agent runs that
 didn't submit are listed), counts distinct addresses and /24 or /64 prefixes per user, setting and network,
 the IPv6 share and whether browser visits shared the agents' address (counts only, never an address), lists
 each agent's tool sequences, and checks decision A: whether a submitted summary names the keyword of the
 per-visit sentence its page carried (`visit_variant`).
 
-## Track 3d: hard cases (`hard_cases.py`, B)
+## Hard cases (`hard_cases.py`)
 
 ```sh
 python -m linking.hard_cases <logs_dir> [--runs runs] [--threshold 0.5]
 ```
 
-It reuses 3c's sessions, pairs and cross-validated scores, and reports four tables, on Track 3 runs only
-(`--all-runs` for every labelled run). Each one compares the IP rule with 3c's model on the network trace alone
+It reuses the linking model's sessions, pairs and cross-validated scores, and reports four tables on user-linking runs only
+(`--all-runs` for every labelled run). Each one compares the IP rule with the linking model on the network trace alone
 (`trace`) and on the trace plus the address (`trace_ip`); like `linking.paper_tables`, it never uses the time
 between sessions or the run id, which measure our schedule:
 
@@ -76,9 +75,9 @@ between sessions or the run id, which measure our schedule:
 - **Shared IP** (colleagues behind one campus NAT): pairs of different users behind one IP, by tool pair, with the false-link rate. The IP
   rule links all of them by construction.
 - **Identical setups:** pairs of different users whose sessions have the same values on every signature column.
-  Two empty columns count as equal here (WebFetch sends no HTTP/2 and no UA version), unlike 3c's `same_<column>`
+  Two empty columns count as equal here (WebFetch sends no HTTP/2 and no UA version), unlike the linking model's `same_<column>`
   features, which need a shared value.
 - **Anonymity:** for each session, how many other users have a session with its exact signature. The table gives
   the share of sessions with a signature unique to their user.
 
-Every pair is scored out of sample (3c's cross-validation, at least 3 folds); `n_scored_*` gives the counts.
+Every pair is scored out of sample (the linking model's cross-validation, at least 3 folds); `n_scored_*` gives the counts.

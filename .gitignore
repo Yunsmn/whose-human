@@ -24,6 +24,8 @@ paper/*.fls
 paper/*.out
 paper/*.synctex.gz
 paper/*.pdf
+!paper/whose-human-are-you.pdf
+!paper/figures/*.pdf
 
 # OS / editors
 .DS_Store

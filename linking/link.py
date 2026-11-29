@@ -219,7 +219,7 @@ def _report(name, sessions, pairs, scores, threshold):
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Evaluate Track 3 same-user linking")
+    parser = argparse.ArgumentParser(description="Evaluate same-user linking")
     parser.add_argument("logs_dir")
     parser.add_argument("--runs", default="runs")
     parser.add_argument("--include-baselines", action="store_true")

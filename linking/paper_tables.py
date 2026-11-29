@@ -1,10 +1,11 @@
-"""Write the Track 3 tables of the paper from the logs, in one command.
+"""Write the user-linking tables of the paper from the logs, in one command.
 
 `python -m linking.paper_tables <logs_dir> [--runs runs] [--out paper/tables] [--all-runs]`
 
 Writes LaTeX tables (booktabs) into `--out` and prints them. Only counts and rates, never an address.
-By default only Track 3 runs (`<letter>-t3-...`) are used; `--all-runs` uses every labelled agent run, which
-is how the pipeline is checked on the local data before the campaign log exists.
+By default only controlled user-linking runs (`<letter>-t3-...`) are used; `--all-runs` uses every
+labelled agent run, which is how the pipeline is checked on the local data before the campaign log
+exists.
 """
 
 from __future__ import annotations
@@ -23,7 +24,7 @@ from linking.pairs import IP_FEATURES, NETWORK_FEATURES, build_pairs
 from linking.sessions import build_sessions
 
 # Clean feature sets only: the time between sessions and the shared run id measure our campaign schedule and
-# labelling, so the paper's tables leave them out (see linking/hypotheses.md, model-selection experiment).
+# labelling, so the paper's tables leave them out (see the paper's model-selection results).
 CLEAN_SETS = {"trace": NETWORK_FEATURES, "trace + IP": NETWORK_FEATURES + IP_FEATURES}
 SCORERS = {"Same IP (rule)": None, **{f"Model: {name}": name for name in CLEAN_SETS}}
 SLICES = {"cross_agent": "Across agents", "cross_site": "Across sites", "agent_browser": "Agent and browser"}
@@ -124,7 +125,7 @@ def coverage_table(runs: pd.DataFrame, logs: pd.DataFrame) -> pd.DataFrame:
         Submitted=("submitted", "sum"),
         Logged=("n_requests", lambda n: int((n > 0).sum())),
     )
-    return table.reset_index().rename(columns={"member": "Member", "setting": "Setting", "agent": "Agent"})
+    return table.reset_index().rename(columns={"member": "User", "setting": "Setting", "agent": "Agent"})
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -147,7 +148,7 @@ def main(argv: list[str] | None = None) -> int:
     tables = {
         "coverage": (
             coverage_table(runs, logs),
-            "Track 3 runs per member and setting: planned, logged and submitted.",
+            "User-linking runs per user and setting: planned, logged and submitted.",
         ),
         "linking": (
             linking_table(sessions, pairs, all_scores),

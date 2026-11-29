@@ -1,6 +1,3 @@
-% Related work (owner: B). Every claim about prior work is taken from the cited paper's abstract or
-% from our notes in AGENTS.md; sentences on our own data say "our runs" or "our measurements".
-
 \section{Related Work}
 \label{sec:related}
 
@@ -41,7 +38,7 @@ Palisade~\cite{reworr2024honeypot} combines prompt injection with timing to dete
 attackers. \emph{Say Shibboleth}~\cite{shibboleth2026} goes further: honeypot services make an
 informative interaction the condition for a resource the attacking agent wants, and probe how the harness
 behaves, which identifies the model among 15 candidates (90\% top-1 accuracy) and the harness among four
-(92\%), the two questions our Tracks~1 and~2 answer for agents that visit a site. We instead measure what a site
+(92\%), the two questions our harness and model experiments answer for agents that visit a site. We instead measure what a site
 learns \emph{passively}, from traffic it receives anyway; our input page asks for a summary only in
 plain visible text, never through hidden instructions.
 
@@ -72,7 +69,6 @@ Two older linking signals are TCP timestamp clock skew~\cite{kohno2005clock} and
 tickets~\cite{sy2018tls}. In our measurements neither helps in our setting: the TCP timestamps were
 randomised per connection on current Linux and absent by default on Windows, and none of our agent
 connections resumed a TLS session, so no ticket links them.
-% TODO: point to our results section for these two measurements once it exists.
 
 Zhang et al.~\cite{zhang2025traffic} infer agent behaviour and some user attributes from encrypted
 traffic, but as an on-path network observer rather than the visited website. Ukani

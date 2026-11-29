@@ -1,4 +1,4 @@
-"""Fail if raw log files or public IPv4 addresses are committed (see the ethics rules in AGENTS.md)."""
+"""Fail if raw log files or public IPv4 addresses are committed (see the ethics rules in README.md)."""
 
 import ipaddress
 import re

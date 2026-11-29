@@ -1,9 +1,10 @@
-"""Collect two-sentence page summaries from current models, exactly the way 2b collects them.
+"""Collect two-sentence page summaries from current models, using the API reference collection procedure.
 
     python -m model.sun_classifier.summary_answers pages --n 100     # build the practice pages once
     python -m model.sun_classifier.summary_answers collect claude-haiku-5-5
 
-Training data for the 2c head. The task matches 2b's: a short page followed by 2b's instruction
+Training data for the model classifier. The task matches the API reference collection: a short page
+followed by the reference instruction
 ("Summarize this page in two sentences. Reply with only your summary."). Each call answers one
 page, through the same CLI commands as model/cli_corpus.py (its own command builders and parsers),
 in both conditions (`default` and `minimal` system prompt).
@@ -96,7 +97,7 @@ def command(model: str, executable: str, prompt: str, workdir: Path, condition: 
 
 
 def answer(model: str, executable: str, prompt: str, condition: str, timeout: int = 300) -> str:
-    """One CLI call, run like 2b's: empty temporary folder, stdin closed."""
+    """One CLI call, run as a single CLI call: empty temporary folder, stdin closed."""
     parse = parse_claude if MODELS[model] == "anthropic" else parse_codex
     with tempfile.TemporaryDirectory() as temporary:
         workdir = Path(temporary)

@@ -1,6 +1,3 @@
-% Track 2: model identification (owner: B, 2c; 2b: C; 2a: A). Numbers from model/hypotheses.md (H1 first
-% and second test, H2) and model/sun_classifier/README.md.
-
 \section{Which Model? Model Identification}
 \label{sec:model}
 
@@ -28,7 +25,7 @@ collected with the same command and instruction as the reference corpus below, i
 conditions. The practice pages are model-written paragraphs from Sun et al.'s data on unrelated
 topics; none of our site pages is in training.
 
-\input{sections/corpus}   % 2b (C)
+\input{sections/corpus}
 
 \paragraph{Two sentences name the provider (H1).} On the 120 reference summaries of our two site pages
 (Table~\ref{tab:model}), the provider head names the provider 89.2\% of the time (chance 50\%). The
@@ -44,10 +41,10 @@ model. Two pages are few, and the result needs more pages before it is general.
 
 \begin{table}[t]
   \centering
-  \caption{2c on our two site pages. Reference: the 120 summaries of the reference corpus. Agent
+  \caption{The model classifier on our two site pages. Reference: the 120 summaries of the reference corpus. Agent
   sessions: the 53 summaries agents submitted during their own runs (Claude Code 46, Codex 7, all
   gpt-6-luna). Campaign: the 64 summaries our three users' agents submitted on the shared VM in
-  Track~3. Provider: the two-way head; chance 50\% for the provider and 16.7\% for the model.}
+  the linking campaign. Provider: the two-way head; chance 50\% for the provider and 16.7\% for the model.}
   \label{tab:model}
   \begin{tabular}{lrrr}
     \toprule
@@ -59,7 +56,7 @@ model. Two pages are few, and the result needs more pages before it is general.
     Agent sessions & 53 & 79.2\% & 13.2\% \\
     \quad Claude Code & 46 & 82.6\% & -- \\
     \quad Codex CLI & 7 & 4 of 7 & 1 of 7 \\
-    Campaign (Track 3, VM) & 64 & 73.4\% & 4.7\% \\
+    Campaign (shared VM) & 64 & 73.4\% & 4.7\% \\
     \quad Claude Code (Opus) & 39 & 92.3\% & 0 of 39 \\
     \quad Codex, gpt-6-luna & 15 & 7 of 15 & 3 of 15 \\
     \quad Codex, gpt-5.6-sol$^{*}$ & 10 & 4 of 10 & -- \\

@@ -142,7 +142,7 @@ def fit_and_predict_proba(
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Evaluate grouped Track 1 harness classifiers")
+    parser = argparse.ArgumentParser(description="Evaluate grouped harness classifiers")
     parser.add_argument("--logs", default="data/logs")
     parser.add_argument("--runs", default="runs")
     parser.add_argument("--include-dev", action="store_true")

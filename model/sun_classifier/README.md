@@ -1,6 +1,6 @@
-# 2c: text classifier on Sun et al.'s backbone, in 4-bit
+# Text classifier on Sun et al.'s backbone, in 4-bit
 
-Owner: B. Identifies the model behind a short text an agent wrote, as a probability vector over the models we study.
+Identifies the model behind a short text an agent wrote, as a probability vector over the models we study.
 
 It reuses the published chat API classifier of Sun et al., "Idiosyncrasies in Large Language Models" (ICML 2025; code [locuslab/llm-idiosyncrasies](https://github.com/locuslab/llm-idiosyncrasies), MIT license; weights [Yida/classifier_chat](https://huggingface.co/Yida/classifier_chat)), converted to 4-bit so it runs on a 6 GB GPU. Its backbone is kept frozen. Only the last layer (the head) is replaced by one trained on our own models.
 
@@ -8,7 +8,7 @@ It reuses the published chat API classifier of Sun et al., "Idiosyncrasies in La
 
 | Head | Labels | Trained on | Use |
 |---|---|---|---|
-| `short` (default) | our 6 current models (below), plus a two-way provider head | two-sentence page summaries we collected through the agents' CLIs, the way 2b collects them | 2c output |
+| `short` (default) | our 6 current models (below), plus a two-way provider head | two-sentence page summaries we collected through the agents' CLIs, the way the API reference corpus collects them | the classifier output |
 | `sun` | ChatGPT, Claude, Grok, Gemini, DeepSeek (2024 models) | Sun et al.'s long chat answers | baseline only |
 
 Models of the `short` head, three tiers per provider:
@@ -18,7 +18,7 @@ Models of the `short` head, three tiers per provider:
 | anthropic | claude-opus-5-5 | claude-sonnet-5-5 | claude-haiku-5-5 |
 | openai | gpt-6-astra | gpt-6.1-sol | gpt-6-luna |
 
-This list is proposed to 2b so that its API corpus covers the same models. Gemini is not included yet: there is no Gemini agent on the collection machine.
+The API reference corpus uses these same models. Gemini is not included yet: there is no Gemini agent on the collection machine.
 
 What it cannot answer:
 
@@ -83,15 +83,15 @@ python -m model.sun_classifier.train_head
 ```
 
 - **Pages:** `summary_answers.py pages` writes `data/corpus/summaries/pages.json`: 100 prose paragraphs of 30–80 words from the non-test part of Sun et al.'s data, drawn evenly across their five models (seed 7). They are never our site pages, which stay the test.
-- **Collection:** the task is 2b's: the page followed by 2b's instruction ("Summarize this page in two sentences. Reply with only your summary."). Each page is one CLI call, built with 2b's own command builders and parsers in `model/cli_corpus.py`, in both conditions (`default` and `minimal` system prompt). Summaries go to the gitignored `data/corpus/summaries/<model>.jsonl`. Re-running retries failed calls and skips the rest.
-- **Training:** `train_head.py` turns every summary into a vector with the frozen backbone (cached in `data/models/sun_chat/short-embeddings.npz`), and holds out whole pages (the last 25%) for testing. It records the held-out score, refits both heads on every summary, scores them on 2b's corpus of our site pages (`data/corpus/cli`), and writes `heads/head-short.npz` and `data/results/short_head_eval.json`.
+- **Collection:** the task is the visible page followed by the instruction ("Summarize this page in two sentences. Reply with only your summary."). Each page is one CLI call, built with the same command builders and parsers in `model/cli_corpus.py`, in both conditions (`default` and `minimal` system prompt). Summaries go to the gitignored `data/corpus/summaries/<model>.jsonl`. Re-running retries failed calls and skips the rest.
+- **Training:** `train_head.py` turns every summary into a vector with the frozen backbone (cached in `data/models/sun_chat/short-embeddings.npz`), and holds out whole pages (the last 25%) for testing. It records the held-out score, refits both heads on every summary, scores them on the collected site-page corpus (`data/corpus/cli`), and writes `heads/head-short.npz` and `data/results/short_head_eval.json`.
 - The earlier generic-question collector (`agent_answers.py`, 20 UltraChat questions per call as JSON) is kept for comparison. The committed `heads/head-short.npz` is now the summary head, so the first H1 result is reproduced by retraining on those answers: `python -m model.sun_classifier.train_head --corpus-dir data/corpus/short` (this overwrites the committed head; restore it with `git checkout`).
 
-## Predicting (2c output)
+## Predictions
 
 ```sh
-python -m model.sun_classifier.predict data/corpus/agent/member-a-agent-text.csv   # 2a's agent text
-python -m model.sun_classifier.predict data/corpus/api/corpus-YYYYMMDD.jsonl --id-column prompt_id   # 2b's API text
+python -m model.sun_classifier.predict data/corpus/agent/member-a-agent-text.csv   # agent text
+python -m model.sun_classifier.predict data/corpus/api/corpus-YYYYMMDD.jsonl --id-column prompt_id   # API reference text
 python -m model.sun_classifier.predict some.csv --head sun                         # the 2024 baseline
 ```
 
@@ -144,11 +144,11 @@ Training: 1,200 two-sentence summaries, 200 per model (100 practice pages, two c
 | Test | n | Provider (provider head) | Provider (sum of model head) | Exact model |
 |---|---|---|---|---|
 | Held-out practice pages (last 25 pages; the provider head's C was picked on them, so its 80.0% is optimistic) | 300 | 80.0% | 78.3% | 34.7% |
-| **2b, our site pages** | 120 | **89.2%** | 72.5% | 35.8% |
-| 2b, `default` system prompt | 60 | 85.0% | 66.7% | 33.3% |
-| 2b, `minimal` system prompt | 60 | 93.3% | 78.3% | 38.3% |
+| **API reference, site pages** | 120 | **89.2%** | 72.5% | 35.8% |
+| API reference, `default` system prompt | 60 | 85.0% | 66.7% | 33.3% |
+| API reference, `minimal` system prompt | 60 | 93.3% | 78.3% | 38.3% |
 
-On 2b's corpus, per model (true model in rows; 20 summaries each, which are 4 groups: 2 pages × 2 conditions, 5 near-paraphrase samples per group):
+On the API reference corpus, per model (true model in rows; 20 summaries each, which are 4 groups: 2 pages × 2 conditions, 5 near-paraphrase samples per group):
 
 | True model | Provider right (provider head) | Exact model right | Most often called |
 |---|---|---|---|
@@ -163,10 +163,10 @@ On 2b's corpus, per model (true model in rows; 20 summaries each, which are 4 gr
 - Tiers are weak. Haiku (17/20), Luna (15/20) and, partly, Sol (9/20) stand out. Opus and Sonnet are mostly called Haiku, and Astra is called Sol or Haiku.
 - Choice of C:
   - Six-way head: C = 0.01 was chosen earlier for the generic-question head, by 5-fold cross-validation over its training questions. On the summaries it hardly matters (held-out provider 76–79% for C from 0.001 to 1).
-  - Provider head: C = 0.001 scored best on the held-out practice pages (77.7–80.0% for C from 0.001 to 0.1), so its held-out score is a selection score. C was not chosen on 2b.
-- Earlier heads, for comparison on the same 2b corpus:
-  - Sun et al.'s head can't name our models; the head trained on generic UltraChat questions (92.8% provider on its own held-out questions) got only 43% provider and 27% exact model on 2b's first 100 summaries (before Sol was added). The task, not the models, made the difference.
+  - Provider head: C = 0.001 scored best on the held-out practice pages (77.7–80.0% for C from 0.001 to 0.1), so its held-out score is a selection score. C was not chosen on the reference corpus.
+- Earlier heads, for comparison on the same the API reference corpus corpus:
+  - Sun et al.'s head can't name our models; the head trained on generic UltraChat questions (92.8% provider on its own held-out questions) got only 43% provider and 27% exact model on the first 100 reference summaries (before Sol was added). The task, not the models, made the difference.
 - Caveats:
-  - 2b's corpus covers only two pages. Its 120 summaries fall into 24 groups (6 models × 2 pages × 2 conditions), and the 5 samples in a group are near-paraphrases, so they are far from 120 independent tests. The 95% interval for 89.2% is 82–94% if the texts were independent, and 81–96% when the 24 groups are resampled (bootstrap). Per-model counts are 4 groups each.
-  - Harness and provider are confounded (see above): every text, in training and test, comes through Anthropic's coding agent CLI or the Codex CLI, so the head names the provider through its harness. That matches our threat model, since 2a's agent text goes through the same harnesses.
+  - the corpus covers only two pages. Its 120 summaries fall into 24 groups (6 models × 2 pages × 2 conditions), and the 5 samples in a group are near-paraphrases, so they are far from 120 independent tests. The 95% interval for 89.2% is 82–94% if the texts were independent, and 81–96% when the 24 groups are resampled (bootstrap). Per-model counts are 4 groups each.
+  - Harness and provider are confounded (see above): every text, in training and test, comes through Anthropic's coding agent CLI or the Codex CLI, so the head names the provider through its harness. That matches our threat model, since agent text goes through the same harnesses.
   - Held-out practice pages score lower than our site pages (80% against 89%). The practice pages are model-written paragraphs on any topic, while our two site pages are short, similar and written by us.

@@ -9,8 +9,9 @@ import pandas as pd
 
 from harness.features import extract_features
 
-# Track 3b's declared IP-free, timing-free environment signature. Each session keeps the set of values it
-# showed (an agent that reads with WebFetch and submits with curl shows two JA4s); 3c compares the sets by
+# The declared IP-free, timing-free environment signature. Each session keeps the set of values it
+# showed (an agent that reads with WebFetch and submits with curl shows two JA4s); the linking model
+# compares the sets by
 # overlap, while signatures.py measures exact stability and different-user collisions.
 SIGNATURE_COLUMNS = [
     "tls_ja4",
@@ -129,7 +130,8 @@ def build_sessions(
 ) -> pd.DataFrame:
     """One row per (run_id, agent or browser).
 
-    On the Track 3 VM every visit goes to /r/<run_id>/. A browser request under an agent's run id is the user
+    On the user-linking VM every visit goes to /r/<run_id>/. A browser request under an agent's run id
+    is the user
     opening a link the agent relayed, so it becomes its own session sharing the run id (the relay link).
     `features` (one row per request, in log order) skips `extract_features`, for tests.
     """

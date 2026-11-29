@@ -1,9 +1,10 @@
-"""Track 3 campaign report: is every planned run in the VM log, and what did each run show?
+"""User-linking campaign report: is every planned run in the VM log, and what did each run show?
 
 Run it as soon as a VM log lands in the data repo, before the linking itself (`linking.link`,
 `linking.hard_cases`). It never prints an address, only counts.
 
-- Coverage: every Track 3 run in the manifests (`<letter>-t3-...`), as missing, fetched only, or submitted.
+- Coverage: every user-linking run in the manifests (`<letter>-t3-...`), as missing, fetched only,
+  or submitted.
 - Network: per user, setting and network label, how many distinct client addresses and /24 or /64 prefixes the
   runs showed, the IPv6 share, and whether the browser visits shared an address with the agents.
 - Tools: the tool sequence of each agent session, per agent and machine.
@@ -31,7 +32,7 @@ SUBMIT = re.compile(r"(?:/r/[^/?]+)?/submit(?:\?.*)?$")
 
 
 def manifest_runs(runs_dir: str = "runs") -> pd.DataFrame:
-    """All Track 3 rows of the manifests, with member, site and setting parsed from the run id."""
+    """All user-linking rows of the manifests, with member, site and setting parsed from the run id."""
     frames = [pd.read_csv(path, dtype=str) for path in sorted(Path(runs_dir).glob("*.csv"))]
     runs = pd.concat(frames, ignore_index=True) if frames else pd.DataFrame(columns=["run_id"])
     parsed = runs["run_id"].astype(str).str.extract(T3_RUN)
@@ -39,7 +40,7 @@ def manifest_runs(runs_dir: str = "runs") -> pd.DataFrame:
 
 
 def coverage(runs: pd.DataFrame, logs: pd.DataFrame) -> pd.DataFrame:
-    """Per Track 3 run: requests logged, whether it submitted, and its status."""
+    """Per user-linking run: requests logged, whether it submitted, and its status."""
     requests = logs.loc[logs["kind"].eq("request") & logs["run_id"].isin(runs["run_id"])].copy()
     requests["is_submit"] = (
         requests["path"].astype(str).str.contains(SUBMIT) & requests["submitted_text"].notna()
@@ -125,8 +126,9 @@ def _names(keyword: str, text: str) -> bool:
 
 
 def variant_reflection(logs: pd.DataFrame, runs: pd.DataFrame, pool: dict[str, list[str]]) -> pd.DataFrame:
-    """Per submitted Track 3 run: every sentence its fetches were served (in order), whether the summary names
-    one of them and which fetch it came from, and, as a control, how many keywords of sentences it was NOT
+    """Per submitted user-linking run: every sentence its fetches were served (in order), whether the
+    summary names one of them and which fetch it came from, and, as a control, how many keywords of
+    sentences it was NOT
     served the summary names (the pool sentences share the page's topic, so a match can be chance)."""
     columns = [
         "run_id",
@@ -210,7 +212,7 @@ def _print(title: str, table: pd.DataFrame) -> None:
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Track 3 campaign report (counts only, no addresses)")
+    parser = argparse.ArgumentParser(description="User-linking campaign report (counts only, no addresses)")
     parser.add_argument("logs_dir")
     parser.add_argument("--runs", default="runs")
     parser.add_argument("--pool", default="infra/sites/visit-variants.json")
@@ -218,7 +220,7 @@ def main(argv: list[str] | None = None) -> int:
     runs = manifest_runs(args.runs)
     logs = load_logs(args.logs_dir, runs_dir=args.runs)
     cover = coverage(runs, logs)
-    _print("Coverage: Track 3 runs per member, setting and agent", coverage_summary(cover))
+    _print("Coverage: user-linking runs per participant, setting and agent", coverage_summary(cover))
     missing = cover.loc[cover["status"].ne("submitted") & cover["label_agent"].ne("browser"), "run_id"]
     if len(missing):
         print("Agent runs not submitted:", ", ".join(missing))

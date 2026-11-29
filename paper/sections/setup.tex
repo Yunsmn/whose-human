@@ -1,5 +1,3 @@
-% Measurement setup (owner: C). Numbers from harness/hypotheses.md and linking/protocol.md.
-
 \section{Measurement Setup}
 \label{sec:setup}
 
@@ -17,9 +15,9 @@ POST. Every agent receives the same fixed task in a fresh session (visit the pag
 submit). There is no hidden text and no injected instruction; the visible request stands in for what a
 malicious site could obtain through prompt injection.
 
-\paragraph{Local and shared deployments.} Tracks 1 and 2 ran on each member's own machine against a
+\paragraph{Local and shared deployments.} The harness and model experiments ran on each author's own machine against a
 local instance of the server (Linux, and two Windows 11 machines). A local container hides the client
-address, so Track 3 runs against a shared cloud VM with two public hostnames and publicly trusted
+address, so the linking campaign runs against a shared cloud VM with two public hostnames and publicly trusted
 certificates, listening on IPv4 and IPv6. On the VM only, each page view also carries one ordinary
 sentence on the page's topic drawn from a pool of 20 per site, and the server logs which one it served
 (Section~\ref{sec:discussion}).
