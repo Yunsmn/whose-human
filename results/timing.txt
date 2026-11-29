@@ -1,7 +1,7 @@
 agent runs: 81, slowest gap min 2.02 s
 plain script runs: 2102, slowest gap max 0.399 s
                             size       min        max
-group                                                
+group
 Claude Code, WebFetch         38  7.916473  20.541258
 Claude Code, curl             36  2.023421   5.667753
 Codex                          7  5.207239  13.653422
