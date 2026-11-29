@@ -1,8 +1,5 @@
-% Build: latexmk -pdf main.tex   (or pdflatex, bibtex, pdflatex, pdflatex)
-\documentclass[sigconf]{acmart}
-\settopmatter{printacmref=false}
-\setcopyright{none}
-\renewcommand\footnotetextcopyrightpermission[1]{}
+% Build: latexmk -pdf main.tex
+\documentclass[sigconf,nonacm]{acmart}
 
 \usepackage{booktabs}
 \usepackage{graphicx}
@@ -11,33 +8,25 @@
 
 \title{Whose Human Are You? Identifying the Agent, the Model and the User Behind Coding-Agent Web Requests}
 
-\author{Younes Menfalouti}
+\author{Younes Menfalouti, Youssef Aouzah, Malek Awlaqi}
 \affiliation{\department{College of Computing}\institution{Mohammed VI Polytechnic University (UM6P)}\city{Rabat}\country{Morocco}}
-\author{Youssef Aouzah}
-\affiliation{\department{College of Computing}\institution{Mohammed VI Polytechnic University (UM6P)}\city{Rabat}\country{Morocco}}
-\author{Malek Awlaqi}
-\affiliation{\department{College of Computing}\institution{Mohammed VI Polytechnic University (UM6P)}\city{Rabat}\country{Morocco}}
+\renewcommand{\shortauthors}{Menfalouti, Aouzah and Awlaqi}
 
 \begin{abstract}
-Coding agents such as Claude Code and Codex CLI fetch web pages from their user's own machine. We
-ask what a network of cooperating websites learns from these requests alone: which agent made them,
-which model drives it, and which person is behind them. With a logging HTTPS server that records TLS,
-HTTP and timing features, we compare two agents against 12 plain HTTP stacks on three machines, and run a
-linking campaign in which three users visit two public sites with their agents and their own browsers.
-Agents that shell out to curl or Python are indistinguishable from scripts at the TLS and HTTP layers
-(macro F1 0.50), but the pause of a model in the loop separates all 27 agent runs from all 2,102 script
-runs. Two submitted sentences name the provider in 89\% of reference summaries and 73\% of summaries
-written inside real agent sessions, but rarely the exact model. Without the IP address, environment
-signatures, the operating system visible in source ports, and tool versions link sessions to users with a
-B-cubed F1 of 0.78, against 0.60 for the IP alone, and recover 89\% of one user's sessions across a change
-of network; a consumer VPN that rewrites ports halves that. We discuss what users and sites can do.
+Coding agents such as Claude Code and Codex CLI fetch web pages from their user's own machine. We ask what
+cooperating websites learn from these requests alone: which agent made them, which model drives it, and
+which person is behind them. Agents that shell out to curl or Python are indistinguishable from scripts at
+the TLS and HTTP layers, but the pause of a model in the loop separates all 27 agent runs from all 2,102
+script runs. Two submitted sentences name the provider in 89\% of reference summaries and 73\% of summaries
+written in real agent sessions, but rarely the exact model. Without the IP address, environment signatures,
+the operating system visible in source ports, and tool versions link sessions to users with a B-cubed F1 of
+0.78, against 0.60 for the IP alone, and recover 89\% of one user's sessions across a change of network; a
+VPN that rewrites ports halves that.
 \end{abstract}
 
 \maketitle
 
 \input{sections/introduction}
-\input{sections/threat_model}
-\input{sections/related_work}
 \input{sections/setup}
 \input{sections/harness}
 \input{sections/model}

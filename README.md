@@ -64,7 +64,7 @@ flowchart LR
 infra/      logging server, partner sites, certificates, log loader and schema
 harness/    agent-vs-script features, classifier and script baselines
 model/      agent text extraction, reference corpus and model classifier
-linking/    sessions, pair features, linking model, experiments and the paper's tables
+linking/    sessions, pair features, linking model, experiments and result tables
 runs/       run manifests (labels per run id; no addresses)
 paper/      LaTeX source and the compiled paper
 ```
@@ -90,7 +90,7 @@ With server logs in `data/logs/`:
 ```sh
 python -m harness.classify                                  # agent vs. script
 python -m linking.campaign   data/logs --runs runs          # coverage, networks, per-visit sentence
-python -m linking.paper_tables data/logs --runs runs        # the paper's linking tables
+python -m linking.paper_tables data/logs --runs runs        # linking tables: IP changes, shared addresses, tool pairs
 python -m linking.experiments data/logs --runs runs --seeds 5   # model selection on held-out sessions
 python -m linking.signal_survey data/logs --runs runs       # every candidate linking signal
 python -m linking.hard_cases data/logs --runs runs          # who collides, IP changes, shared addresses
