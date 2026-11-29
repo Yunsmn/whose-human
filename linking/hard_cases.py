@@ -5,7 +5,7 @@ cross-validated scores (`linking.link`). Three questions:
 
 - IP change (H2): do a user's sessions on a second network still link, without
   the IP? Same-user pairs whose IPs differ, by the two networks' labels (home, mobile, vpn, campus).
-- Shared IP (setting 5): how often are different users behind one IP linked anyway? Different-user pairs
+- Shared IP: how often are different users behind one IP linked anyway? Different-user pairs
   with the same IP, by the tools the two sessions used.
 - Identical setups: how often do two different users show the same environment signature, so that the
   network trace can't tell them apart? Different-user pairs whose every signature column matches, and each
