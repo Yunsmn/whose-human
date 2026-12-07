@@ -1,0 +1,34 @@
+\section{Related Work}
+\label{sec:related}
+
+\paragraph{Fingerprinting AI agents.} Borysenko~\cite{borysenko2026agents} measured the HTTP behaviour of
+nine coding agents: stable User-Agent and header signatures, one to four requests per prompt, and mostly
+generic HTTP runtimes; client IP addresses were logged but not analysed. Kang et al.~\cite{kang2026whose}
+tell six autonomous web agents apart from the TLS ClientHello, the HTTP/2 fingerprint, headers and browser
+events (97\% with Extra Trees on the combined layers); they exclude coding agents and avoid logging
+participants' addresses, so user linking is left open. Wang et al.~\cite{wang2026fpagent} show that local
+browsing agents expose their host machine while cloud agents expose a fixed remote environment, Lugoloobi
+et al.~\cite{lugoloobi2026actions} identify the model of a browser agent from rich UI traces that coding
+agents do not produce, and Fayolle et al.~\cite{fayolle2026browser} find that network, HTTP and browser
+fingerprints tell web agents apart even when they evade anti-bot checks. Active approaches probe the
+visitor: an LLM-agent honeypot~\cite{reworr2024honeypot} combines prompt injection with timing, and Say
+Shibboleth~\cite{shibboleth2026} makes an informative interaction the price of a resource and names the
+model (90\% among 15) and the harness (92\% among four) behind attacking agents. We study coding agents,
+which send a handful of plain HTTP requests from the user's machine, and ask what a site learns from
+those requests and one visible request for text.
+
+\paragraph{Identifying the model from its text.} LLMmap~\cite{pasquini2025llmmap} identifies the model
+behind an application from its answers across 42 versions, and Sun et al.~\cite{sun2025idiosyncrasies}
+separate chatbots with a classifier on an LLM2Vec encoder~\cite{behnamghader2024llm2vec}. We reuse their
+encoder with new heads, on the two sentences an agent submits.
+
+\paragraph{Tracking and linking users.} Cross-device tracking links a person's devices from IP addresses
+and browsing (Zimmeck et al.~\cite{zimmeck2017crossdevice}, F1 0.91); browsing histories re-identify many
+users~\cite{bird2020replication}; behavioural fingerprints are unique and stable over 150,000 users and two
+years~\cite{crichton2025rethinking}; and browser fingerprinting identifies a browser from its
+configuration~\cite{eckersley2010unique,laperdrix2020survey}. UID smuggling passes identifiers between
+sites in navigation URLs~\cite{randall2022uid}. TCP clock skew~\cite{kohno2005clock} and TLS session
+resumption~\cite{sy2018tls} are older linking signals; neither helps for coding agents
+(Section~\ref{sec:discussion}). Zhang et al.~\cite{zhang2025traffic} infer agent behaviour from encrypted
+traffic as an on-path observer, and Ukani et al.~\cite{ukani2025privacy} show that browser agents leak
+state across sessions.

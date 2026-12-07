@@ -1,63 +1,107 @@
-\section{Whose Human?}
+\section{Whose Human? Linking Users}
 \label{sec:linking}
 
-\paragraph{Method.} We group requests into sessions (the agent's or the browser's requests of one run)
-and score every pair of sessions with a same-user probability. Features are matches on the environment
-signature (JA4, JA3, HTTP/2 fingerprint, header order, User-Agent, key-exchange groups), weighted by how
-rare the shared value is, plus signals our survey of the logs found outside the TLS fingerprint: the
-operating system through source-port parity and range, and the tool versions in the User-Agent. Sessions
-are split 60/20/20 by session into training, validation and test sets over five seeds; we compare
-feature sets and seven model families on validation and score the selected one on test. Sessions are
-clustered by average linkage and scored with B-cubed F1. We never use the time between sessions or a
-shared run identifier: alone they score 1.00, because each user ran in their own time blocks, which
-measures our schedule, not the person.
+\paragraph{Campaign.} Each author ran the fixed task as one fictitious persona against both hostnames of
+the shared server in three settings: (1) every agent three times per site; (2) their own browser on both
+sites, submitting summaries they wrote themselves; (3) the agents again from a second network. User~A
+(Windows) ran Codex and a browser but no Claude Code, and kept the same public address in setting~3; user~B
+(Windows) used a commercial VPN, Cloudflare WARP, in setting~3; user~C (Linux) moved to another campus
+network. Seven planned runs never reached the server (six Codex runs whose fetching tools failed, one
+WebFetch run), leaving 94 sessions of 20, 35 and 39 per user and 4,371 pairs. On campus all three left the
+university through only two public addresses, so 1,035 of the 2,845 pairs of different users share an
+address: colleagues behind one NAT. WARP's sessions came from five exit addresses, mostly over IPv6.
 
-\paragraph{The address.} The campaign has 94 sessions of three users (4,371 pairs). On campus they left
-through only two public addresses, so over a third of the pairs of different users (1,035 of 2,845)
-share one: the realistic case of colleagues behind one NAT. The same-address rule therefore links poorly
-(Table~\ref{tab:link}).
+\paragraph{Sessions and pairs.} A session is one run's agent requests, or its browser requests. Each
+session keeps its address and /24 or /64 prefix, the values it showed for 11 signature fields (JA4, JA3,
+HTTP/2 fingerprint, header order and set, User-Agent family and version, Accept, Accept-Encoding,
+key-exchange groups, post-quantum key share), its tool sequence and its pauses. A pair's features say which
+fields share a value, how rare the shared values are ($-\log$ of their share among training sessions, so a
+match on WebFetch's universal fingerprint counts for little), whether tools and pauses match, and whether
+three signals our survey of the logs found agree: the source-port parity and range, the full User-Agent
+with its tool versions, and ClientHello details JA4 discards. Address features enter only in the variants
+that test them. The time between sessions and a shared run identifier are never features: alone they score
+1.00, which measures our schedule, not the user. No browser request carried an agent's run identifier, so
+no relayed link was followed in the campaign.
+
+\paragraph{Model selection.} Sessions are split 60/20/20 into training, validation and test sets, stratified
+by user and setting (seeds 0--4); training pairs never touch a validation or test session, and rarity is
+computed from training sessions only. We compare feature sets, seven model families (logistic regression,
+gradient boosting, extra trees, random forest, RBF SVM, $k$-NN, MLP), an ensemble and a supervised
+Fellegi--Sunter scorer~\cite{fellegi1969linkage}, each at clustering thresholds 0.3 to 0.8, choose once on
+the mean validation score over the five splits, and score that choice on the test sets. Sessions are
+grouped by average linkage: two groups merge while the mean score of the pairs between them reaches the
+threshold, so the number of users is never given. Clusters are scored with B-cubed F1~\cite{bagga1998bcubed}.
+The selected model is histogram gradient boosting (depth 3, learning rate 0.1, balanced class weights) on
+the signature, rarity and survey signals, without the address, at threshold 0.5.
 
 \begin{table}[t]
-  \centering\small
-  \caption{Linking sessions to users on held-out sessions (mean of five splits).}
-  \label{tab:link}
-  \begin{tabular}{lrrr}
-    \toprule
-    Scorer & Val.\ F1 & Test F1 & Test AUC \\
-    \midrule
-    Same address (rule) & 0.60 & 0.60 & 0.59 \\
-    Signature & 0.63 & -- & -- \\
-    \quad + rarity & 0.63 & -- & -- \\
-    \quad + rarity, address & 0.65 & -- & -- \\
-    \quad + rarity, OS, versions$^{*}$ & 0.82 & 0.78 & 0.87 \\
-    \quad + rarity, OS, versions, address & 0.81 & -- & -- \\
-    \bottomrule
-    \multicolumn{4}{l}{\footnotesize $^{*}$Selected on validation: gradient boosting, no address.}
-  \end{tabular}
+\centering\small
+\caption{Linking on held-out sessions (B-cubed F1; mean over five splits, $\pm$ one standard deviation,
+which understates the uncertainty with about 19 test sessions per split).}
+\label{tab:t3-experiment}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrrr}
+\toprule
+Scorer & Val.\ F1 & Test F1 & Test AUC \\
+\midrule
+Same address (rule) & 0.60 & 0.60 & 0.59 \\
+Signature (extra trees) & 0.63 & -- & -- \\
+\quad + rarity, address & 0.65 & -- & -- \\
+\quad + rarity, OS, versions$^{*}$ & 0.82 & 0.78 $\pm$ 0.03 & 0.87 \\
+\quad \ldots{} + address & 0.81 & -- & -- \\
+Fellegi--Sunter$^{\dagger}$ & 0.53 & -- & -- \\
+One cluster for all & -- & 0.53 & -- \\
+\bottomrule
+\multicolumn{4}{l}{\footnotesize $^{*}$Selected. $^{\dagger}$Collapsed to a single cluster.}
+\end{tabular}
 \end{table}
 
-\paragraph{The signature.} On its own the TLS and HTTP signature barely beats the address. WebFetch looks
-the same for everyone: all 90 pairs of different users that matched on every field were WebFetch pairs,
-while 80\% of sessions, every curl, Python and browser session, carried a signature no other user
-showed. Different tools of one user, however, share little at that layer.
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/ablation.pdf}
+\caption{Linking on held-out test sessions (B-cubed F1, mean and standard deviation over five splits):
+the selected model with and without its source-port and tool-version signals, the address rule, and two
+trivial clusterings.}
+\label{fig:ablation}
+\end{figure}
 
-\paragraph{The operating system and the versions.} Two signals bridge the tools. The source port reveals
-the operating system for every tool, the browser included: in the 80 campus sessions the same user's
-sessions matched on its parity in 94\% of pairs across tools, against 54\% for different users. The full
-User-Agent never matched between users: tool versions differed, even between two Brave browsers one
-release apart, because each of us updated at a different time. With them, the selected model (gradient
-boosting, no address) reaches a test B-cubed F1 of $0.78 \pm 0.03$ and a pair AUC of 0.87; adding the
-address does not help. Behind a shared address it falsely links 27\% of pairs of different users, where
-the address rule links all of them.
+\paragraph{What carries the result.} The address rule scores 0.60, barely above one cluster for everybody
+(0.53). The signature and the operating system seen in source ports reach 0.62 (Figure~\ref{fig:ablation});
+the pair AUC (0.78 against 0.59) shows they rank pairs much better than the address, but they barely improve
+the clusters. Tool versions raise the score to 0.78 (0.74--0.81 across splits); adding the address does not
+help (Table~\ref{tab:t3-experiment}). The versions never collided between users because each of us updated
+at a different time (even our Brave browsers reported Chrome 157 and 158), which is partly a property of our
+schedule: in a large population most people run the latest version, and one user's own update breaks the
+match. The source-port signal costs little to remove here: our Linux machine used only even ports (passive OS
+fingerprinting usually reads TCP header fields instead~\cite{zalewski2012p0f}), so on campus one user's
+sessions matched on parity in 94\% of cross-tool pairs against 54\% for different users, but Windows mixes
+parities and a VPN or NAT can rewrite ports. WebFetch is the weak spot: all 90 pairs of different users
+that matched on every signature field were WebFetch pairs, while every curl, Python and browser session
+carried a signature no other user showed (80\% of sessions). At a pair probability of 0.5 the selected model
+links 65\% of held-out same-person pairs across agents, 77\% across sites and 62\% between an agent and the
+user's own browser (1,672, 1,452 and 1,124 scorings).
 
-\paragraph{Changing the network.} The address rule links no same-person pair across a change of address.
-On held-out pairs, the selected model links 89\% of the 360 pairs across one user's change between two
-campus networks, as many as that user's pairs on one address (89\%). Across the other user's VPN it links
-45\% of 361 pairs, against 76\% of that user's pairs on one address: the VPN passes the TLS and HTTP
-signature through unchanged but rewrites source ports, so the operating-system signal no longer describes
-the machine.
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/slices.pdf}
+\caption{The hard slices: share of pairs linked (pair probability at least 0.5) by the address rule and the
+selected model. Groups: C's 360 pairs across the network change and 381 on one address; B's 294 pairs
+across the VPN boundary and 234 on one address; 1,035 pairs of different users sharing an address. A pair is
+scored in every split in which one of its sessions is a test session, and rates pool the five splits.}
+\label{fig:slices}
+\end{figure}
 
-\paragraph{An LLM in the loop.} Each page view on the VM carried an ordinary sentence drawn from a pool
-of 20. The submitted summary named that view's sentence in 79\% of 39 Claude Code runs and 96\% of 25
-Codex runs, against 19\% of 16 summaries our users wrote, and never a sentence the run was not served:
-it ties a summary to the one visit a model read.
+\paragraph{Changing network, sharing an address.} The address rule links none of the same-person pairs
+across a change of address (Figure~\ref{fig:slices}). The selected model links 89\% of C's pairs across the
+move to another campus network, as many as on one address: the machine's signature follows the user. Across
+B's VPN boundary it links 42\% (45\% when B's pairs inside the VPN on different exit addresses are included),
+against 76\% on one address. The VPN passes the TLS and HTTP signature through unchanged but rewrites source
+ports: every port the Windows machine showed through WARP was even and 77\% fell below the Windows range.
+B's tools are also harder to tie together at any address, since curl (Schannel), Python (OpenSSL) and the
+browser (BoringSSL) share little. Behind a shared address, the address rule links every pair of different
+users; the selected model links 27\%.
+
+\paragraph{The per-visit sentence.} Each page view on the server carried an ordinary sentence drawn from a
+pool of 20. Summaries named their own view's sentence in 79\% of 39 Claude Code runs and 96\% of 25 Codex
+runs, against 19\% of 16 summaries our users wrote, and never a sentence the run was not served. No agent
+fetched \texttt{robots.txt}, \texttt{llms.txt}, a favicon or the Markdown copies the pages link.

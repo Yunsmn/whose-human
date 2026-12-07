@@ -1,0 +1,17 @@
+Linking on held-out test sessions (gboost, threshold 0.5; mean and sd over splits)
+  selected model           B-cubed F1 0.776 +- 0.026   pair AUC 0.868
+  without ports            B-cubed F1 0.760 +- 0.043   pair AUC 0.846
+  without tool versions    B-cubed F1 0.619 +- 0.088   pair AUC 0.782
+  without both             B-cubed F1 0.616 +- 0.054   pair AUC 0.739
+  same-IP rule             B-cubed F1 0.601 +- 0.004   pair AUC 0.586
+  one cluster for all      B-cubed F1 0.527
+  every session alone      B-cubed F1 0.273
+  selected model per split: 0.793, 0.741, 0.756, 0.780, 0.813
+Held-out same-person pairs linked by the selected model (scorings pooled over splits)
+  cross_agent              1082/1672 = 0.65
+  cross_site               1117/1452 = 0.77
+  agent_browser            701/1124 = 0.62
+Same-person pairs across the second-network boundary (setting 4 against the rest)
+  persona-a1               140/180 = 0.78
+  persona-b1               227/535 = 0.42
+  persona-c1               585/660 = 0.89

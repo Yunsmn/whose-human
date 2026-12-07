@@ -80,7 +80,7 @@ Records append to `data/logs/<source>-<YYYYMMDD>.jsonl`; `infra/schema.md` descr
 - **A certificate rejection still leaves a record.** An agent that rejects our certificate leaves a `no_request` or `tls_failure` record with its TLS fingerprint, which is useful for the local-or-server check.
 - **The client IP is Docker's gateway locally.** It shows up as an address like `172.18.0.1` rather than `127.0.0.1`, because of Docker's port forwarding. Local IPs carry no signal anyway; TLS and HTTP fingerprints are unaffected, which was checked against a run without Docker.
 
-Share logs only through the private data repo [`malekawlaqi/whose-human-runs`](https://github.com/malekawlaqi/whose-human-runs): clone it as `data/` (setup in its README), so the server's log folder is already the shared one, and commit each day's file there once it is finished. Load them in analysis code with:
+Raw logs contain client IP addresses, so they are kept out of this repository (`data/` is gitignored). Load them in analysis code with:
 
 ```python
 from infra.loader import load_logs
@@ -116,4 +116,4 @@ docker run -d --name whose-human --network host --restart unless-stopped \
 
 `--visit-variants` is for the VM only (the site-variant configuration). Every HTML page view gets one sentence drawn at random from its site's pool. The sentence goes in as a paragraph at the end of the page's `<article>`, or after its first paragraph when the page has none, and the request record logs its id as `visit_variant`. The pool is a JSON file of `{"site1": [{"id": ..., "text": ...}], "site2": [...]}`, with ids unique within a site (format in `infra/server/variants.py`). The server won't start if the file is malformed. Keep it in `infra/sites/` but outside `site1/` and `site2/`, so it's never served. Without the flag, pages go out byte for byte as they are in `infra/sites/`. `.md` files are served as `text/markdown` and `.txt` files (such as `llms.txt`) as `text/plain`, and neither is ever changed.
 
-This VM setup is a sketch and hasn't been tested yet. The container runs as a non-root user, so binding port 443 still needs solving (for example by lowering `net.ipv4.ip_unprivileged_port_start` on the VM). We'll finalise it once the VM exists.
+The container runs as a non-root user, so binding port 443 requires allowing unprivileged ports below 1024 on the host (for example by lowering `net.ipv4.ip_unprivileged_port_start`).

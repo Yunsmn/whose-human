@@ -39,7 +39,7 @@ Three steps, each a small module:
 python -m linking.link <logs_dir> [--runs runs] [--include-baselines] [--threshold 0.5]
 ```
 
-The model is scored on three feature sets: `all`, `no_ip` (H2: does linking survive an IP change?) and
+The model is scored on three feature sets: `all`, `no_ip` (does linking survive an IP change?) and
 `network_only` (no IP, no relay token, no schedule).
 
 Evaluation details:
@@ -49,15 +49,31 @@ Evaluation details:
 - Clusters use average linkage on 1 − score (`--threshold` is the mean score needed to merge two groups). The
   connected-components result is printed next to it: single linkage merges two users on one false link.
 - `log_dt_start` measures our campaign schedule as much as the user; `network_only` leaves it out.
-- `SIGNATURE_COLUMNS` is a placeholder; the environment signature implementation will replace it.
 
 ## Campaign coverage (`campaign.py`)
 
 `python -m linking.campaign <logs_dir> [--runs runs]` compares every user-linking run in the manifests against the log (missing, fetched only, submitted; agent runs that
 didn't submit are listed), counts distinct addresses and /24 or /64 prefixes per user, setting and network,
 the IPv6 share and whether browser visits shared the agents' address (counts only, never an address), lists
-each agent's tool sequences, and checks decision A: whether a submitted summary names the keyword of the
+each agent's tool sequences, and checks whether a submitted summary names the keyword of the
 per-visit sentence its page carried (`visit_variant`).
+
+## Model selection and the paper's linking results
+
+```sh
+python -m linking.experiments <logs_dir> --runs runs --seeds 5     # feature sets x model families, held-out test
+python -m linking.signal_survey <logs_dir> --runs runs              # every candidate signal, same person vs. not
+python -m linking.network_change <logs_dir> --runs runs             # selected model across address changes
+python -m linking.ablation <logs_dir> --runs runs                   # baselines, ablations, per-slice rates
+```
+
+`experiments.py` splits sessions 60/20/20 into train, validation and test (stratified by user and setting, seeds
+0-4), compares feature sets and model families at clustering thresholds 0.3-0.8, chooses once on the mean
+validation B-cubed F1, and scores that choice on the test sets. The time between sessions is reported only as a
+diagnostic. `ablation.py` takes the selected configuration and removes the source-port and tool-version signals,
+adds the same-IP rule and two trivial clusterings, and reports the share of held-out same-person pairs linked
+across agents, sites, agent and browser, and the boundary of each user's second network. Their outputs are in
+`results/`.
 
 ## Hard cases (`hard_cases.py`)
 
@@ -70,7 +86,7 @@ It reuses the linking model's sessions, pairs and cross-validated scores, and re
 (`trace`) and on the trace plus the address (`trace_ip`); like `linking.paper_tables`, it never uses the time
 between sessions or the run id, which measure our schedule:
 
-- **IP change** (H2, setting 4): pairs of one user's sessions whose IPs differ, by the two networks' labels
+- **IP change** (setting 4): pairs of one user's sessions whose IPs differ, by the two networks' labels
   (`home / vpn`, `home / mobile`, ...). For each: recall, and how often the /24 or /64 prefix still matched.
 - **Shared IP** (colleagues behind one campus NAT): pairs of different users behind one IP, by tool pair, with the false-link rate. The IP
   rule links all of them by construction.

@@ -42,7 +42,7 @@ Which models a CLI can run depends on the login. A ChatGPT login without them re
 python3 -m model.cli_corpus --models gpt-6-astra,gpt-6.1-sol
 ```
 
-and commits the resulting `data/corpus/cli/corpus-<YYYYMMDD>.jsonl` to the private `whose-human-runs` repo as `corpus/cli/corpus-<YYYYMMDD>-<letter>.jsonl` (the letter keeps members' files apart). Rows from several machines can sit in the same folder; resume skips rows that are already done, and failed rows are retried.
+and writes the resulting `data/corpus/cli/corpus-<YYYYMMDD>.jsonl`. Rows from several machines can sit in the same folder; resume skips rows that are already done, and failed rows are retried.
 
 The classifier can read these rows with `load_corpus("data/corpus/cli")` (`label_model` is the row's `name`), or use `predict.py` with `--id-column id`.
 

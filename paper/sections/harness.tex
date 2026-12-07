@@ -1,29 +1,45 @@
 \section{Which Agent?}
 \label{sec:harness}
 
-An Extra Trees classifier on TLS, HTTP, HTTP/2 and timing features, cross-validated by run, separates
-the 12 script stacks by their headers (macro F1 1.00) but not by TLS alone (0.48): the TLS layer names
-the runtime, not the tool. Claude Code's WebFetch is its own client, with a \texttt{Claude-User}
-User-Agent and a JA4 that matches no baseline, identical on Linux and Windows. When the agent shells
-out, the page fetch is the system's curl byte for byte; only the submit can differ, through the command
-the model writes (a multipart body, an added cookie). On Windows, agent and script curl score a macro F1
-of 0.54, near chance. On Windows, Codex fetched with PowerShell, curl or the first Python on the path, so its
-fingerprint is that of whatever runtime the machine has installed.
+\paragraph{Classifier.} An Extra Trees classifier~\cite{geurts2006extra} reads per-request features in four
+groups: TLS (JA4 and its parts, JA3, cipher and extension lists, groups, ALPN), HTTP (version, header order
+and set, User-Agent, Accept), HTTP/2 (the Akamai-style fingerprint) and timing, including two run-level
+features: the slowest gap between consecutive requests and the wait before the submit. Cross-validation is
+grouped by run, so no visit is split between training and test.
+
+\paragraph{Agents look like their environment.} On Linux the 12 baseline stacks show only 7 JA4s: TLS alone
+separates them at macro F1 0.48, headers at 1.00. Claude Code's built-in WebFetch is its own client: it
+names itself (\texttt{Claude-User} and its version), asks for Markdown first, and has a JA4
+(\texttt{t13d181000\_...}) that matches no baseline, identical on Linux and Windows. When the agent shells
+out, the page fetch is the system's curl byte for byte at the TLS, HTTP/2 and header layers; only the submit
+can differ through the command the model writes. On Windows, 18 Claude Code curl runs against 60 runs of the
+same machine's curl script score a macro F1 of 0.54 on TLS and HTTP features without timing, near chance.
+Codex on Windows fetched with PowerShell, curl or the first Python on the path, so its fingerprint is that of
+whatever runtime the machine has installed.
 
 \begin{figure}[t]
   \centering
   \includegraphics[width=\columnwidth]{figures/timing.pdf}
-  \caption{Slowest gap between consecutive requests of each run on three machines (cumulative share, log
-  scale). Plain scripts stay below 0.4\,s; every agent run is above 2\,s.}
+  \caption{Slowest gap between consecutive requests of each run (cumulative share, log scale). Plain
+  scripts on three machines stay below 0.4\,s; every agent run is above 2\,s. Scripts that deliberately
+  pause 2 to 6\,s overlap the agents.}
   \label{fig:timing}
 \end{figure}
 
-What gives the agent away is the model in the loop (Figure~\ref{fig:timing}). A script moves from the
-page to the submit in milliseconds, at most 0.4\,s; the slowest gap of an agent run is 2.0 to 5.7\,s for
-Claude Code with curl, 7.9 to 20.5\,s with WebFetch, and 5.2 to 13.7\,s for Codex. A 1\,s threshold
-flags all 81 agent runs (74 Claude Code across three models, 7 Codex) and none of the 2,102 script runs,
-and a timing model trained on one machine transfers to another where TLS features do not. It separates
-an LLM in the loop from an automated script, not from a script built to pause: all 48 runs of scripts
-pausing 2 to 6\,s, run on Linux, were flagged. The model also chooses the tool: with both available,
-Opus used curl in 23 of 25 runs and Haiku in 1 of 18, pooled over Claude Code versions; Haiku's choice
-changed between two patch versions, so this hints at the tier but is no stable signature.
+\paragraph{The pause.} What separates an agent's curl from a script's is the model in the loop
+(Figure~\ref{fig:timing}). The slowest gap of any of the 2,102 script runs is 0.4\,s; for the agents it is
+2.0--5.7\,s for Claude Code with curl, 7.9--20.5\,s with WebFetch and 5.2--13.7\,s for Codex. A 1\,s
+threshold flags all 81 agent runs (74 Claude Code runs across three models, 7 Codex) and no script run, and
+it holds out of sample: all 64 agent runs of the later linking campaign exceed 3.2\,s. Trained on one
+machine, timing features flag every agent curl run on the other machine, while TLS and HTTP features flag
+none. The signal needs a task with a response and detects a pause, not an agent: all 48 runs of scripts that
+pause 2 to 6\,s (on Linux) are flagged, and so would be a person typing curl. If a site's other curl traffic
+never pauses, zero false positives in 2,102 runs bound the false-positive rate at 0.14\% (95\%), and a flag
+would be right at least 40\% of the time when 0.1\% of curl visitors are agents and 87\% at 1\%; the runs
+come from 12 stacks on three machines and are not independent, so the bound is optimistic.
+
+\paragraph{The model picks the tool.} With WebFetch and a shell both allowed, Opus used curl throughout in
+23 of 25 runs, Sonnet in 12 of 18 and Haiku in 1 of 18, pooled over Claude Code versions. Haiku's choice
+changed between two patch versions, and within one sitting Sonnet paused 2.1--2.4\,s and Opus 4.6--5.3\,s,
+but Opus's pause drifted by more than a second between two days. The sequence of fingerprints in a visit
+hints at the model tier, but it is not a stable signature.

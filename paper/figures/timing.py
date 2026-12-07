@@ -90,7 +90,7 @@ def main() -> None:
     ax.set_xlabel("Slowest gap between requests in a run (s)", fontsize=7)
     ax.set_ylabel("Share of runs", fontsize=7)
     ax.tick_params(labelsize=7)
-    ax.legend(fontsize=5.5, frameon=False, loc="upper center", bbox_to_anchor=(0.45, -0.28), ncol=2)
+    ax.legend(fontsize=7, frameon=False, loc="upper center", bbox_to_anchor=(0.45, -0.28), ncol=2)
     fig.tight_layout(pad=0.3)
     fig.savefig(args.out, bbox_inches="tight")
 
