@@ -24,11 +24,13 @@ We ask what a network of cooperating websites can learn from those requests alon
 | Question | Result |
 |---|---|
 | Agent vs. script | An agent that shells out to `curl` is **indistinguishable from a curl script** at the TLS and HTTP layers (macro F1 0.54, near chance). Claude Code's built-in WebFetch has its own fingerprint, identical on every machine. |
-| Model in the loop | The pause before the submit separates **all 81 agent runs from all 2,102 script runs** (threshold 1 s); a timing model transfers across machines where TLS features do not. |
-| Which model | Two sentences name the **provider** in 89% of reference summaries and 73% of summaries submitted in real agent sessions; the exact model within a provider is rarely recoverable. |
-| Which user | Without the IP address, environment signatures, the OS visible through source ports, and tool versions link sessions to users with **B-cubed F1 0.78 vs. 0.60** for the IP alone, and link **89%** of one user's same-person pairs across a change of network, as many as on one address. |
-| Limits | A consumer VPN passes the TLS/HTTP signature through unchanged but rewrites source ports: 45% of pairs linked across it, against 76% for the same user on one address. Claude Code's WebFetch looks the same for everyone. |
+| Model in the loop | In a task that asks for a response, the pause before the submit separates **all 81 agent runs from all 2,102 script runs** (threshold 1 s), and all 64 campaign agent runs out of sample. A script that deliberately pauses is flagged too. |
+| Which model | Two sentences name the **provider** in 89% of balanced reference summaries. Inside agent sessions the classifier leans towards Anthropic (balanced accuracy 68–70%) and names the exact model no better than chance. |
+| Which user | Without the IP address, the environment signature and the OS visible in source ports reach **B-cubed F1 0.62**, barely above the same-IP rule (0.60) and a single cluster (0.53). Tool versions, which in our campaign reflect when each user updated, raise it to **0.78**. |
+| Changing network | The model links **89%** of one user's same-person pairs across a change of campus network, as many as on one address, but **42%** across a VPN that rewrites source ports (76% for that user on one address). |
 | LLM in the loop | A sentence that changes on every page view was repeated in **79–96%** of agent summaries and **19%** of human ones, never by chance. |
+
+These are three users on two operating systems: the results show which signals exist and where they fail, not how well they identify people in a large population.
 
 ## How it works
 
@@ -96,7 +98,8 @@ python -m linking.experiments data/logs --runs runs --seeds 5   # model selectio
 python -m linking.signal_survey data/logs --runs runs       # every candidate linking signal
 python -m linking.hard_cases data/logs --runs runs          # who collides, IP changes, shared addresses
 python -m linking.network_change data/logs --runs runs      # the selected model across network changes
-python paper/figures/timing.py data/logs --runs runs         # Figure 1
+python -m linking.ablation data/logs --runs runs            # baselines, ablations, per-slice rates (Figures 4-5)
+python paper/figures/timing.py data/logs --runs runs         # Figure 2
 ```
 
 The raw logs are not published: they contain participants' IP addresses. The run manifests in `runs/` hold the

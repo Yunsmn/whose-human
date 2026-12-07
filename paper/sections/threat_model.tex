@@ -1,0 +1,18 @@
+\section{Threat Model and Ethics}
+\label{sec:threat}
+
+\paragraph{Adversary.} Two or more cooperating first-party websites share their logs. They see only what
+reaches their servers: the client address and source port, the TLS handshake, HTTP headers and timing,
+cookies, and text deliberately submitted to the page. They are not on-path observers and see nothing on the
+endpoint. Their goal is to classify the agent and model of a visit and to decide whether two visits came
+from the same operator and machine; they do not learn a civil identity.
+
+\paragraph{What needs the page's request.} Our page asks for a submit, and several signals exist only
+because of it: the pause before the submit, the submitted text and the per-visit sentence; the linking
+model also compares the pauses of two sessions. A visit that only fetches a page still exposes the TLS and
+HTTP signature, the source port and the tool versions. The visible request stands in for what a hostile
+site might obtain through prompt injection; we used none.
+
+\paragraph{Ethics.} The three authors are the only participants and use fictitious personas on their own
+machines and accounts. Raw logs, which contain IP addresses, stay in a private repository; the public
+repository holds code, run identifiers, coarse labels and aggregate results only.

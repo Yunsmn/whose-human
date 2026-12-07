@@ -1,0 +1,23 @@
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[font=\footnotesize, >=Stealth,
+  box/.style={draw=black!70, rounded corners=3pt, align=center, inner sep=3pt, fill=white},
+  frozen/.style={box, fill=blue!6},
+  head/.style={box, fill=orange!12, minimum width=24mm},
+  arr/.style={->, thick, black!70}]
+  \node[box, text width=21mm] (txt) {two sentences\\ the agent\\ submitted};
+  \node[frozen, right=5mm of txt, text width=27mm] (enc) {\textbf{LLM2Vec encoder}\\ Llama-3-8B, bidirectional,\\ Sun et al.\ adapters\\ 4-bit, frozen};
+  \node[box, below=4mm of enc, text width=27mm] (vec) {mean pooling\\ $\rightarrow$ 4,096-dim vector};
+  \node[head, below left=5mm and -10mm of vec] (h6) {logistic regression\\ 6 models};
+  \node[head, below right=5mm and -10mm of vec] (h2) {logistic regression\\ 2 providers};
+  \node[box, below=3mm of h6, text width=22mm] (p6) {$P$ for each\\ of six models};
+  \node[box, below=3mm of h2, text width=22mm] (p2) {$P$(Anthropic),\\ $P$(OpenAI)};
+  \draw[arr] (txt) -- (enc);
+  \draw[arr] (enc) -- (vec);
+  \draw[arr] (vec) -- (h6); \draw[arr] (vec) -- (h2);
+  \draw[arr] (h6) -- (p6); \draw[arr] (h2) -- (p2);
+\end{tikzpicture}
+\caption{The model classifier. A frozen, 4-bit copy of Sun et al.'s text encoder turns two sentences into one
+vector; we train only the two logistic-regression heads, on 1,200 summaries of practice pages.}
+\label{fig:classifier}
+\end{figure}

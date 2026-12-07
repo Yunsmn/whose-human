@@ -1,0 +1,37 @@
+\begin{tikzpicture}[
+  font=\small, >=Stealth, node distance=6mm,
+  box/.style={draw=black!70, rounded corners=3pt, align=center, inner sep=4pt, fill=white},
+  grp/.style={draw=black!40, rounded corners=5pt, fill=black!4, inner sep=6pt},
+  ans/.style={box, minimum width=24mm, fill=orange!8},
+  arr/.style={->, thick, black!70}]
+  % user's machine
+  \node[box, minimum width=34mm] (agent) {Coding agent\\ \footnotesize Claude Code, Codex};
+  \node[box, below left=4mm and -16mm of agent, minimum width=15mm] (wf) {\footnotesize WebFetch};
+  \node[box, below right=4mm and -16mm of agent, minimum width=15mm] (sh) {\footnotesize curl / Python};
+  \node[box, below=13mm of agent, minimum width=34mm] (br) {The user's browser};
+  \draw[black!50] (agent) -- (wf); \draw[black!50] (agent) -- (sh);
+  \begin{scope}[on background layer]
+    \node[grp, fit=(agent)(wf)(sh)(br), label={[font=\small\bfseries]above:User's machine}] (machine) {};
+  \end{scope}
+  % sites
+  \node[box, right=7mm of machine, minimum width=30mm, minimum height=20mm] (sites)
+    {Partner sites\\ \footnotesize site1, site2\\[2pt] \footnotesize visible task: summarize\\ \footnotesize and submit; URL \texttt{/r/<run>/}};
+  % server
+  \node[box, right=7mm of sites, minimum width=44mm, align=left, fill=blue!5] (server)
+    {\textbf{Logging server}\\[2pt]
+     \footnotesize socket $\rightarrow$ address, source port\\
+     \footnotesize ClientHello $\rightarrow$ JA3, JA4\\
+     \footnotesize HTTP/2 frames $\rightarrow$ settings fingerprint\\
+     \footnotesize headers, timestamps, submitted text};
+  \node[box, below=5mm of server, minimum width=44mm] (log) {\footnotesize one JSON record per request\\ \footnotesize $+$ run manifests (ground truth)};
+  % analyses
+  \node[ans, right=9mm of server, yshift=9mm] (q1) {Which agent?};
+  \node[ans, below=3mm of q1] (q2) {Which model?};
+  \node[ans, below=3mm of q2, fill=orange!20] (q3) {\textbf{Whose human?}};
+  \draw[arr] (machine) -- (sites);
+  \draw[arr] (sites) -- (server);
+  \draw[arr] (server) -- (log);
+  \draw[arr] (log.east) -| ([xshift=-5mm]q2.west) |- (q1.west);
+  \draw[arr] ([xshift=-5mm]q2.west) -- (q2.west);
+  \draw[arr] ([xshift=-5mm]q2.west) |- (q3.west);
+\end{tikzpicture}

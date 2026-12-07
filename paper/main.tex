@@ -1,43 +1,73 @@
-% Build: latexmk -pdf main.tex
-\documentclass[sigconf,nonacm]{acmart}
-
+% Build: latexmk -pdf main.tex   (or pdflatex, bibtex, pdflatex, pdflatex)
+\documentclass[10pt,twocolumn]{article}
+\usepackage[a4paper,top=0.85in,bottom=0.9in,left=0.7in,right=0.7in,columnsep=0.28in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{newtxtext,newtxmath}
+\usepackage{microtype}
 \usepackage{booktabs}
+\usepackage[font=small,skip=6pt]{caption}
 \usepackage{graphicx}
-\usepackage{balance}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit,backgrounds}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[hidelinks]{hyperref}
+\usepackage{url}
+
+\title{\Large\bfseries Whose Human Are You? Identifying the Agent, the Model and the User\\ Behind Coding-Agent Web Requests}
+\author{Younes Menfalouti \qquad Youssef Aouzah \qquad Malek Awlaqi\\[4pt]
+\normalsize College of Computing, Mohammed VI Polytechnic University (UM6P), Rabat, Morocco}
+\date{}
 
 \begin{document}
 
-\title{Whose Human Are You? Identifying the Agent, the Model and the User Behind Coding-Agent Web Requests}
-
-\author{Younes Menfalouti, Youssef Aouzah, Malek Awlaqi}
-\affiliation{\department{College of Computing}\institution{Mohammed VI Polytechnic University (UM6P)}\city{Rabat}\country{Morocco}}
-\renewcommand{\shortauthors}{Menfalouti, Aouzah and Awlaqi}
-
-\begin{abstract}
-Coding agents such as Claude Code and Codex CLI fetch web pages from their user's own machine. We ask what
-cooperating websites learn from these requests alone: which agent made them, which model drives it, and
-which person is behind them. An agent that shells out to curl is indistinguishable from a curl script at
-the TLS and HTTP layers, but the pause of a model in the loop separates all 81 agent runs from all 2,102
-script runs. Two sentences of agent text name the provider in 89\% of reference summaries and 73\% of
-summaries submitted in real agent sessions, but rarely the exact model. Without the IP address,
-environment signatures, the operating system visible in source ports, and tool versions link sessions to
-users with a B-cubed F1 of 0.78, against 0.60 for the IP alone. The same model links 89\% of one user's
-same-person pairs across a change of network, as many as on one address, but only 45\% across a VPN that
-rewrites source ports, against 76\% for that user's pairs on one address. Our code, run manifests and aggregate results are
-available at \url{https://github.com/Yunsmn/whose-human}.
-\end{abstract}
-
+\makeatletter
+\twocolumn[
+\begin{@twocolumnfalse}
 \maketitle
+\vspace{-1.2em}
+\begin{abstract}
+\noindent Coding agents such as Claude Code and Codex CLI fetch web pages from their user's own machine. We
+ask what cooperating websites learn from these requests: which agent made them, which model drives it,
+and which person is behind them. With a logging HTTPS server and a page that visibly asks the agent for a
+two-sentence summary, we compare two agents against 12 plain HTTP stacks on three machines and run a
+linking campaign with three users. An agent that shells out to curl is indistinguishable from a curl script
+at the TLS and HTTP layers. In a task that asks for a response, what gives it away is the pause of a model
+in the loop: it separates all 81 agent runs from all 2,102 script runs, and all 64 agent runs of the
+campaign, although a script that deliberately pauses is flagged too. A text classifier names the provider
+of the summary in 89\% of balanced reference texts, but inside agent sessions it leans towards one provider
+(balanced accuracy 68--70\%) and does not name the exact model better than chance. To link sessions to users
+we use no IP address: the environment signature and the operating system visible in source ports reach a
+B-cubed F1 of only 0.62, barely above the same-IP rule (0.60) and a single cluster (0.53); tool versions,
+which in our campaign reflect when each user updated, raise it to 0.78. That model links 89\% of one user's
+same-person pairs across a change of network, as many as on one address, but 42\% across a VPN that rewrites
+source ports. With three users on two operating systems, these results show which signals exist, not how
+well they separate a large population. Code, run manifests and aggregate results:
+\url{https://github.com/Yunsmn/whose-human}.
+\end{abstract}
+\vspace{0.6em}
+\begin{center}
+\input{figures/overview}
+\captionof{figure}{Measurement setup. Agents and browsers run on the user's own machine and visit our partner
+sites. Our server records each connection's address, source port, TLS ClientHello and HTTP/2 frames, and
+each request's headers, time and submitted text; the run identifier in the URL joins every record to its
+ground truth. Three analyses use the records: which agent, which model, and which person.}
+\label{fig:overview}
+\end{center}
+\vspace{0.8em}
+\end{@twocolumnfalse}
+]
+\makeatother
 
 \input{sections/introduction}
+\input{sections/threat_model}
+\input{sections/related_work}
 \input{sections/setup}
 \input{sections/harness}
 \input{sections/model}
 \input{sections/linking}
 \input{sections/discussion}
 
-\balance
-\bibliographystyle{ACM-Reference-Format}
+\bibliographystyle{abbrvnat}
 \bibliography{references}
 
 \end{document}

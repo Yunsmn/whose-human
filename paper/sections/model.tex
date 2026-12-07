@@ -1,31 +1,51 @@
 \section{Which Model?}
 \label{sec:model}
 
-We reuse the classifier backbone of Sun et al.~\cite{sun2025idiosyncrasies}, quantized to 4 bits, and
-train new heads on 1,200 two-sentence summaries of unrelated practice pages from six models (Claude
-Opus, Sonnet and Haiku; three GPT models through Codex), one head over the models and one over the
-providers. Table~\ref{tab:model} scores them on reference summaries of our two pages, written by direct
-calls through the same CLIs; on the summaries agents submitted in the earlier runs, before the
-model-tier runs; and on the linking campaign.
+\input{figures/classifier}
+
+\paragraph{Classifier.} We reuse the chat-model classifier of Sun et al.~\cite{sun2025idiosyncrasies}
+(Figure~\ref{fig:classifier}): an LLM2Vec encoder~\cite{behnamghader2024llm2vec} (Llama-3-8B-Instruct with
+bidirectional attention and their adapters merged in), quantized to 4 bits to run on a 6\,GB GPU (96.1\%
+against the published 97.1\% on 1,000 of their held-out answers). We keep it frozen and train two
+logistic-regression heads on its 4,096-dimensional vectors: one over six models and one over the two
+providers. The models are Claude Opus, Sonnet and Haiku through Claude Code's CLI, and gpt-6-astra,
+gpt-6.1-sol and gpt-6-luna through the Codex CLI, so every text passes through the provider's own
+harness. The heads are closed-set: they cannot name another model or a person.
+
+\paragraph{Data.} A first head trained on 2,359 answers to generic chat questions named the provider of
+held-out questions 92.8\% of the time but only 43\% on summaries of our pages, no better than chance. We
+therefore train on the task: 1,200 two-sentence summaries of 100 practice pages, 200 per model, collected
+with the same CLIs. We test on 120 reference summaries of our two pages (six models, two pages, the CLI's
+default or a minimal system prompt, five samples each), on 53 summaries agents submitted during their own
+runs, and on the 64 agent summaries of the linking campaign. We had no direct API access, so the reference
+texts are direct calls through the same CLIs, not raw API output.
 
 \begin{table}[t]
   \centering\small
-  \caption{Model identification from two sentences (chance: 50\% provider, 16.7\% model).}
+  \caption{Provider and exact-model identification from two sentences (chance 50\% and 16.7\%): provider
+  accuracy, balanced accuracy, the majority-provider baseline, and exact-model accuracy.}
   \label{tab:model}
-  \begin{tabular}{lrrr}
+  \setlength{\tabcolsep}{3pt}
+  \begin{tabular}{lrrrrr}
     \toprule
-    Texts & $n$ & Provider & Exact model \\
+    Texts & $n$ & Prov. & Bal. & Maj. & Exact \\
     \midrule
-    Reference summaries & 120 & 89.2\% & 35.8\% \\
-    Agent sessions, earlier runs & 53 & 79.2\% & 13.2\% \\
-    Linking campaign & 64 & 73.4\% & 5.6\%$^{*}$ \\
+    Reference & 120 & 89.2\% & 89.2\% & 50.0\% & 35.8\% \\
+    Agent sessions & 53 & 79.2\% & 69.9\% & 86.8\% & 13.2\% \\
+    Campaign & 64 & 73.4\% & 68.2\% & 60.9\% & 3/54$^{*}$ \\
     \bottomrule
-    \multicolumn{4}{l}{\footnotesize $^{*}$3 of 54: 10 texts come from a model outside the head's six.}
+    \multicolumn{6}{l}{\footnotesize $^{*}$Ten more texts come from a model outside the head's six.}
   \end{tabular}
 \end{table}
 
-Two sentences name the provider, but tiers within a provider are confused (Opus and Sonnet are mostly
-called Haiku), and text written inside an agent session, after tool calls, is harder than a direct call.
-A closed label set also fails when a user keeps a default model it was not trained on, as one of our users
-did. As a linking feature the prediction adds nothing (pair AUC 0.631 to 0.636): two of our users ran the
-same agents on the same models, so the text names the agent's model, not the person.
+\paragraph{Results.} On the reference summaries the provider head is right 89.2\% of the time (95\% interval
+81--96\%, resampling the 24 groups of near-paraphrases); the exact model only 35.8\%, as Opus and Sonnet are
+mostly called Haiku (Table~\ref{tab:model}). Inside agent sessions the head leans towards Anthropic. The
+agent-session texts are mostly from Claude Code, so always answering Anthropic would beat its 79.2\%; their
+balanced accuracy is 70\%. In the campaign, Claude Code's summaries are named Anthropic 92.3\% of the time,
+as on the reference set, while Codex's are right in only 11 of 25: the drop is on the Codex side. The exact
+model is no better than chance inside agent sessions (13.2\%; 3 of 54 in the campaign), one user's Codex ran
+gpt-5.6-sol, a default outside the six models we trained on, and 14 of the 16 summaries our users wrote
+themselves were called Anthropic. We did not recalibrate the heads. As a linking feature the prediction
+adds nothing (pair AUC 0.631 to 0.636): in our campaign each agent ran its default model, so the text says
+little about who ran the agent that the client fingerprint does not already show.

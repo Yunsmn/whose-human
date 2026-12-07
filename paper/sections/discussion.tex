@@ -2,20 +2,61 @@
 \label{sec:discussion}
 
 \paragraph{Agents look like their environment.} A coding agent's network identity is mostly not its own.
-When it shells out, the request describes the user's machine, which links its sessions to each other and
-to the user's own browser; only built-in tools such as WebFetch have a fingerprint of their own, the same
-for everyone. Classic linking signals did not help: TCP timestamps are randomized per connection on Linux
-and absent on Windows~\cite{kohno2005clock}, no agent resumed a TLS session, Claude Code never returned a cookie,
-and no agent fetched \texttt{robots.txt} or \texttt{llms.txt}. In 5 of 26 earlier runs, however, Claude Code showed
-its user the visited URL with its identifier, a channel to the user's browser like UID
-smuggling~\cite{randall2022uid}.
+When it shells out, the request is the system's curl or whatever Python it finds first, so the TLS and
+header layers describe the user's machine; this links its sessions to each other and hides the agent among
+scripts. A built-in client such as WebFetch is easy to recognise and the same for everyone, so it carries
+little about the user beyond the address, the source port and the version it reports.
 
-\paragraph{Limitations.} We measured two agents, three users on two operating systems and two sites.
-The operating-system and version signals are strong here because our users differ; in a large population
-many people share both, and one user's update breaks the version match. Ports survive only where no NAT
-or VPN rewrites them, and the pause also measures provider latency, which drifts.
+\paragraph{What a site learns without prompt injection.} Prompt injection is the obvious way to make an
+agent reveal more, but it is visible and increasingly resisted. An open request for text, as on our pages,
+already yields the pause and the summary; a plain fetch still yields the signature, the port and the
+versions. Agents can also carry an identifier to the user: in 5 of the 26 Claude Code runs whose answers we
+saved, all with WebFetch, the answer showed the user the visited URL with our per-visit identifier, which
+the user's browser would bring back if the link were clicked. This is UID smuggling~\cite{randall2022uid}
+with the agent as the carrier.
 
-\paragraph{Defenses.} Agents can strip identifiers from URLs they show their users and use a built-in
-client with a common fingerprint instead of the system's curl; routing fetches through the provider, as
-chat assistants do, also removes the user's address and environment. For users, a VPN hides the address
-but not the signature; hiding it also needs a common client with current versions.
+\paragraph{Signals that did not work.} TCP timestamps were randomised per connection on Linux and absent on
+Windows~\cite{kohno2005clock}; no agent resumed a TLS session~\cite{sy2018tls}; Claude Code returned our
+cookie in none of 56 requests, since each fetch starts with an empty cookie jar; and no agent fetched side
+files. Cookies therefore link a person's browser visits, but never an agent to that browser.
+
+\section{Defenses}
+\label{sec:defenses}
+
+Agents can strip identifiers from URLs they show their users, which closes the relay channel. A built-in
+client with a common fingerprint should remove the TLS part of the agent's signature (we did not test this;
+header order and timing would remain), and routing fetches through the provider, as chat assistants do,
+also removes the user's address and environment, at the cost of local network access. For users, a VPN
+hides the address and, if it rewrites ports, the operating system, but not the signature; hiding the
+signature needs a common client with current versions.
+
+\section{Limitations}
+\label{sec:limitations}
+
+\paragraph{Scale.} We measured two agents, three users on two operating systems, and two hostnames on one
+server, not independently run sites. Linking is evaluated on new sessions of the same three users, not on
+unseen users; thousands of pairs come from 94 sessions, so pair counts overstate the evidence, and
+differences of a few hundredths in B-cubed F1 are not meaningful. With two Linux users or two identical
+Windows installs the signature would collide; our anonymity sets are an upper bound. Tool versions
+separate our users partly because of our update schedule, and user~A ran no Claude Code, so the tool mix
+also differs between users.
+
+\paragraph{Construction.} All agent runs were headless with fixed tool permissions; in interactive use a
+person approves shell commands, which adds their latency to the pause and may change the tool. Our
+baseline scripts never pause, and provider latency drifts. The model classifier saw two test pages, was
+trained on output from the same CLIs because we had no direct API access, and was not recalibrated. Agents
+update often; we ran four Claude Code versions (2.1.319 to 2.1.332), and our numbers describe the versions
+we measured.
+
+\section{Conclusion}
+\label{sec:conclusion}
+
+Our three questions get answers of different strength. The clearest is that a coding agent's network
+identity is mostly not its own: when it shells out, its requests describe the user's machine, and only the
+pause of a model in the loop sets it apart from a script that does not pause. Two submitted sentences name
+the provider when the classes are balanced, but inside agent sessions the classifier leans towards one
+provider and does not name the exact model. Without the IP address, the environment signature and the
+operating system seen in source ports barely beat the address rule; tool versions, which here reflect when
+each of us updated, lift linking to 0.78, and the port signal does not survive a VPN. Three users on two
+operating systems show which signals exist; how well they separate a large population, with several users
+per operating system and tool version, is the open question.
